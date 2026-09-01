@@ -20,7 +20,7 @@
 ## 安装与使用
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/) 等用户脚本管理器。
-2. 通过仓库的 [teams-transcript-export.user.js](https://github.com/kongdayan/teams-transcript-exporter/raw/refs/heads/main/teams-transcript-export.user.js) 安装；首次公开发布后也可从 Greasy Fork 一键安装。
+2. 从 [Greasy Fork](https://greasyfork.org/zh-CN/scripts/593870-teams-transcript-exporter) 一键安装，或通过仓库的 [teams-transcript-export.user.js](https://github.com/kongdayan/teams-transcript-exporter/raw/refs/heads/main/teams-transcript-export.user.js) 直接安装。
 3. 打开 Teams 会议回顾并进入“文字记录”选项卡。
 4. 选择 `TXT`、`VTT` 或 `JSON`，点击“导出”。
 
