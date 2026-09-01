@@ -20,7 +20,7 @@ It prefers Teams' own structured transcript data for accurate speakers and times
 ## Install
 
 1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
-2. Install `teams-transcript-export.user.js` from the repository's raw URL, or use the Greasy Fork install button after the first public release.
+2. Install [teams-transcript-export.user.js](https://github.com/kongdayan/teams-transcript-exporter/raw/refs/heads/main/teams-transcript-export.user.js), or use the Greasy Fork install button after the first public release.
 3. Open a Teams meeting recap and select the **Transcript** tab.
 4. Choose `TXT`, `VTT`, or `JSON`, then click **Export**.
 
