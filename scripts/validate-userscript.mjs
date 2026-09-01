@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile(new URL('../teams-transcript-export.user.js', import.meta.url), 'utf8');
+const metadata = source.match(/\/\/ ==UserScript==([\s\S]*?)\/\/ ==\/UserScript==/)?.[1] || '';
+
+assert.ok(metadata, 'Userscript metadata block is missing');
+for (const key of ['@name', '@namespace', '@version', '@description', '@license', '@match', '@run-at']) {
+  assert.match(metadata, new RegExp(`^// ${key.replace('@', '\\@')}\\s+`, 'm'), `Missing ${key}`);
+}
+assert.match(metadata, /^\/\/ @name\s+Teams Transcript Exporter$/m, 'The default name must be English');
+assert.match(metadata, /^\/\/ @name:zh-CN\s+.+$/m, 'Simplified Chinese name is missing');
+assert.match(metadata, /^\/\/ @description:zh-CN\s+.+$/m, 'Simplified Chinese description is missing');
+assert.match(metadata, /^\/\/ @license\s+MIT$/m, 'The published license must be MIT');
+assert.match(metadata, /^\/\/ @run-at\s+document-start$/m, 'Network discovery must start at document-start');
+assert.doesNotMatch(metadata, /@match\s+\*:\/\/\*/, 'Matches must not target unrelated sites');
+assert.doesNotMatch(source, /\beval\s*\(|new Function\s*\(/, 'Dynamic code execution is not allowed');
+assert.ok(Buffer.byteLength(source) < 2 * 1024 * 1024, 'Greasy Fork limits scripts to 2 MB');
+
+console.log('Userscript metadata and policy checks passed.');

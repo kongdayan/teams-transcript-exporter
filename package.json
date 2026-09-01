@@ -1,0 +1,15 @@
+{
+  "name": "teams-transcript-exporter",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A privacy-friendly userscript that exports Microsoft Teams meeting transcripts.",
+  "scripts": {
+    "check": "node --check teams-transcript-export.user.js && node scripts/validate-userscript.mjs",
+    "test": "node --test",
+    "verify": "npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
