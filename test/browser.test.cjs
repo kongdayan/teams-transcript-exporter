@@ -76,3 +76,33 @@ test('toolbar cancellation produces no download and restores controls', async (t
   assert.equal(b.shadow.querySelector('.format').disabled, false);
   assert.match(b.shadow.querySelector('.status').textContent, /cancelled/);
 });
+
+test('Fluent toolbar switches languages and toggles collapsed pill mode', (t) => {
+  const b = browser(); t.after(() => b.win.close());
+  const langSelect = b.shadow.querySelector('.language');
+  const exportLabel = b.shadow.querySelector('.export-label');
+  const panel = b.shadow.querySelector('.panel');
+  const collapseBtn = b.shadow.querySelector('.collapse');
+  const expandBtn = b.shadow.querySelector('.expand');
+
+  for (const [locale, expected] of [
+    ['zh-CN', '导出'],
+    ['fr', 'Exporter'],
+    ['de', 'Exportieren'],
+    ['ko', '내보내기'],
+    ['ja', 'エクスポート'],
+    ['en', 'Export'],
+  ]) {
+    langSelect.value = locale;
+    langSelect.dispatchEvent(new b.win.Event('change'));
+    assert.equal(exportLabel.textContent, expected);
+  }
+
+  collapseBtn.click();
+  assert.equal(panel.dataset.collapsed, 'true');
+  assert.equal(expandBtn.hidden, false);
+  expandBtn.click();
+  assert.equal(panel.dataset.collapsed, 'false');
+  assert.equal(expandBtn.hidden, true);
+});
+

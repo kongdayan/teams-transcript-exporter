@@ -24,4 +24,5 @@ The GitHub installation channel tracks `main`: Tampermonkey checks `teams-transc
 2. Update `CHANGELOG.md` and both READMEs when needed.
 3. Run `npm run sync:metadata`, then `npm run verify`. CI rejects metadata that differs from the userscript header.
 4. Keep the script name, namespace, and stable update/download URLs unchanged so installed scripts retain their identity and update channel.
-5. After the reviewed PR is merged and CI passes, check that both public raw URLs serve the new version. Publishing to Greasy Fork is a separate step; a GitHub merge does not update that listing.
+5. After the reviewed PR is merged and CI passes, check that both public raw URLs serve the new version. Greasy Fork is configured to periodically sync the userscript from the same `main` URL. Check its public version and install URL after the next sync, or use **Admin → Update and sync now** for an immediate check. Do not assume a GitHub push immediately updates the listing; no push webhook is configured.
+6. Greasy Fork maintains its own update/download URLs for installed scripts. Keep its English and Chinese listing descriptions current separately; their source copy is in `docs/greasyfork-listing.md` and is not automatically synced.

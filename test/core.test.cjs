@@ -2,19 +2,29 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const exporter = require('../teams-transcript-export.user.js');
 
-test('English is the fallback and Chinese is auto-detected', () => {
-  assert.equal(exporter.detectLanguage('', ['fr-FR', 'en-US']), 'en');
+test('all 6 languages are auto-detected and unsupported locales fall back to English', () => {
+  assert.equal(exporter.detectLanguage('', ['es-ES', 'pt-BR']), 'en');
   assert.equal(exporter.detectLanguage('zh-CN', ['en-US']), 'zh-CN');
+  assert.equal(exporter.detectLanguage('', ['fr-FR', 'en-US']), 'fr');
+  assert.equal(exporter.detectLanguage('de-DE', ['en-US']), 'de');
+  assert.equal(exporter.detectLanguage('', ['ko-KR']), 'ko');
+  assert.equal(exporter.detectLanguage('ja', ['en-US']), 'ja');
   assert.equal(exporter.resolveLanguage('en', 'zh-CN', ['zh-CN']), 'en');
+  assert.equal(exporter.resolveLanguage('fr', 'zh-CN', ['zh-CN']), 'fr');
   assert.equal(exporter.resolveLanguage('auto', '', ['zh-Hans-CN']), 'zh-CN');
 });
 
-test('Teams time formats are normalized', () => {
+test('Teams time formats are normalized across locales', () => {
   assert.equal(exporter.parseIsoDuration('PT1H2M3.5S'), 3723500);
   assert.equal(exporter.parseTimeMs('01:02:03.500'), 3723500);
   assert.equal(exporter.parseTimeMs('2 minutes 4 seconds'), 124000);
   assert.equal(exporter.parseTimeMs('2 分钟 4 秒'), 124000);
+  assert.equal(exporter.parseTimeMs('1 heure 2 minutes 4 secondes'), 3724000);
+  assert.equal(exporter.parseTimeMs('2 Minuten 4 Sekunden'), 124000);
+  assert.equal(exporter.parseTimeMs('1시간 2분 4초'), 3724000);
+  assert.equal(exporter.parseTimeMs('1時間 2分 4秒'), 3724000);
   assert.equal(exporter.extractTimeLabel('2 分钟 4 秒 | Ada'), '2 分钟 4 秒');
+  assert.equal(exporter.extractTimeLabel('Ada 2 Minuten 4 Sekunden'), '2 Minuten 4 Sekunden');
   assert.equal(exporter.formatTimestamp(3723500, true), '01:02:03.500');
   assert.equal(exporter.parseIsoDuration('PT'), null);
   assert.equal(exporter.extractTimeLabel('Gupta 02:03'), '02:03');

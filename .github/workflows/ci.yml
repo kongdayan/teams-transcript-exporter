@@ -8,12 +8,48 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  lint-and-security:
+    name: Lint, Metadata & Permission Audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
-      - run: npm run verify
+      - name: Syntax, metadata & sync check
+        run: node --check teams-transcript-export.user.js && node scripts/validate-userscript.mjs && node scripts/sync-userscript-metadata.mjs --check
+      - name: Code style & i18n parity lint
+        run: npm run lint
+      - name: Userscript permission & privacy audit
+        run: npm run audit:permissions
+
+  test:
+    name: Unit & DOM Regression Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  performance-and-footprint:
+    name: Compile Time, Load Time & Memory Budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run compile, bootstrap & memory benchmarks
+        run: npm run bench

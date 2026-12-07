@@ -1,84 +1,132 @@
 # Teams 会议文字记录导出器
 
-[English](README.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-5b5fc7?style=flat-square)](https://github.com/kongdayan/teams-transcript-exporter/releases)
+[![CI](https://github.com/kongdayan/teams-transcript-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/kongdayan/teams-transcript-exporter/actions/workflows/ci.yml)
+[![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-593870-670000?style=flat-square)](https://greasyfork.org/zh-CN/scripts/593870-teams-transcript-exporter)
+[![Languages](https://img.shields.io/badge/i18n-EN%20%7C%20ZH%20%7C%20FR%20%7C%20DE%20%7C%20KO%20%7C%20JA-2b88d8?style=flat-square)](#多语言支持)
+[![Privacy](https://img.shields.io/badge/privacy-100%25%20%E6%9C%AC%E5%9C%B0%E5%A4%84%E7%90%86-107c10?style=flat-square)](#隐私与权限)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-这是一个注重隐私的油猴脚本。当 Microsoft Teams 页面没有提供文字记录下载权限或下载按钮时，它可以把你有权查看的会议文字记录导出到本地。
+[English](README.md) · [简体中文](README.zh-CN.md) · [AI 自动安装文档 (`llms.txt`)](llms.txt) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/593870-teams-transcript-exporter)
 
-脚本优先读取 Teams 自己的结构化文字记录，以获得准确的发言人和时间轴；如果原始数据不可用，则自动滚动并收集会议回顾中的虚拟列表。所有处理都在浏览器本地完成，不会上传会议内容。
+这是一款注重隐私、采用 **Microsoft Fluent 2** 微软审美风格的油猴（Tampermonkey / Violentmonkey）用户脚本。当 Microsoft Teams 或 SharePoint Stream 页面未提供文字记录下载按钮时，可将你有权查看的会议文字记录一键导出为 **TXT**、**WebVTT** 或 **JSON**。
 
-## 功能
+所有解析与文件生成均 **100% 在浏览器本地完成**，不上传任何会议内容，无统计、无广告、无外部依赖。
 
-- 一键导出为 **TXT**、**WebVTT** 或 **JSON**
-- 支持 Teams 会议回顾、SharePoint Stream 回放页和嵌入式文字记录播放器
-- 优先使用原生文字记录数据，虚拟列表滚动作为兜底
-- 项目以英文为主要语言，同时支持简体中文界面与文档
-- 提供 **自动 / English / 中文** 语言切换，并保存选择
-- 支持 Teams ISO 8601 时间偏移，生成准确字幕时间轴
-- 按稳定条目 ID 收集，核对总数和连续序号，保留重复发言
-- 显示采集进度，支持取消；结束后恢复滚动位置
-- 无统计、无广告、无外部运行依赖
-- 浮动工具栏支持键盘操作和窄屏布局
+---
 
-## 安装与使用
+## 核心特性
 
-1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/) 等用户脚本管理器。
-2. 从 [Greasy Fork](https://greasyfork.org/zh-CN/scripts/593870-teams-transcript-exporter) 一键安装，或通过仓库的 [teams-transcript-export.user.js](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js) 直接安装。
-3. 打开 Teams 会议回顾并进入“文字记录”选项卡。
-4. 清空转录搜索框；使用页面采集时先暂停视频，并保持标签页在前台。
-5. 选择 `TXT`、`VTT` 或 `JSON`，点击“导出”。
+- **Microsoft Fluent 2 / Teams 原生风格 UI**：亚克力半透明浮动工具栏，自动适配浅色/深色主题，提供实时可视化进度条、语义化状态提示与一键最小化悬浮球，绝不遮挡视频进度条。
+- **原生数据优先 + 完整性核验兜底**：优先读取 Teams 结构化文字记录以获得精确发言人与 ISO 8601 时间轴；不可用时自动切换至虚拟列表滚动采集，按稳定 ID 去重（保留重复发言）、核验总数与连续序号、缺漏慢速重试，并自动恢复滚动位置。
+- **多格式导出**：支持 **TXT**（阅读/AI 总结）、**WebVTT**（标准字幕）与结构化 **JSON**（含完整性元数据）。
+- **6 国语言界面（i18n）**：自动识别并支持一键切换 **简体中文、English、Français、Deutsch、한국어、日本語**，同时适配多语言 Teams 页面的时长格式与搜索框检测。
+- **零依赖 & 严格 CI/CD 门禁**：单文件可读源码（< 60 KB，gzip 约 17 KB），每次 PR 自动执行代码风格 Lint、多语言词条一致性、权限最小化审计、编译加载耗时与内存占用基准检查。
 
-如果你之前安装了名称为“Teams 回放文字记录导出”的本地脚本，请先在脚本管理器中停用它，再安装本项目版本。两者名称和 namespace 不同，安装新版不会自动替换本地脚本，避免同时启用导致重复面板和滚动冲突。
+---
 
-脚本只有在检测到文字记录数据或列表后才显示工具栏。如果安装或更新脚本前 Teams 已经打开，请刷新页面一次。
+## 快速安装
+
+### 方式一：一键安装（推荐）
+
+1. 安装用户脚本管理器：[Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。
+2. 通过 **[Greasy Fork](https://greasyfork.org/zh-CN/scripts/593870-teams-transcript-exporter)** 一键安装，或点击 **[GitHub 脚本直链](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js)** 安装。
+3. 打开 Teams 会议回顾或 SharePoint Stream 录制页，切换到**文字记录（Transcript）**选项卡。
+4. 清空转录搜索框；若需页面采集，请暂停视频播放并保持标签页在前台。
+5. 选择 `TXT`、`VTT` 或 `JSON`，点击**导出**即可。
+
+### 方式二：交给 AI 助手自动安装（零手动操作）
+
+如果你使用支持浏览器的 AI 助手（如 Antigravity、Codex、Claude、ChatGPT、Cursor 等），只需把项目地址发给 AI：
+
+> “请阅读 `https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/llms.txt`，帮我在浏览器的 Tampermonkey 中安装并验证 Teams Transcript Exporter。”
+
+详见机器可读文档 [llms.txt](llms.txt) 与 [docs/ai-install.md](docs/ai-install.md)。
+
+> **从旧本地脚本迁移？** 如果此前安装了名为“Teams 回放文字记录导出”的本地脚本，请先在脚本管理器中停用旧脚本，再安装本正式版本并刷新页面，避免出现双工具栏或滚动冲突。
+
+---
+
+## 导出格式说明
+
+| 格式 | 适用场景 | 说明 |
+| --- | --- | --- |
+| **TXT** | 阅读、会议纪要、投喂 AI 总结 | `[HH:MM:SS \| 发言人] 发言内容`，保留会议事件行 |
+| **VTT** | 视频字幕、播放器加载 | 标准 `WEBVTT` 格式，含 `<v 发言人>` 标签，仅含发言且校验时间戳 |
+| **JSON** | 二次开发、自动化处理 | 统一规范结构：`{ title, exportedAt, source, complete, expectedCount, count, entries }` |
+
+---
+
+## 多语言支持
+
+在**自动（Auto）**模式下，脚本会根据 Teams 页面语言或浏览器首选语言自动匹配界面；也可通过工具栏下拉框一键切换（仅切换界面，不翻译会议原文）：
+
+| 语言代码 | 语言 | Greasy Fork 元数据 | 本地化时长与页面选择器 |
+| --- | --- | :---: | :---: |
+| `en` | English（默认） | 支持 | 支持 |
+| `zh-CN` | 简体中文 | 支持 | 支持 |
+| `fr` | Français | 支持 | 支持 |
+| `de` | Deutsch | 支持 | 支持 |
+| `ko` | 한국어 | 支持 | 支持 |
+| `ja` | 日本語 | 支持 | 支持 |
+
+---
 
 ## 自动更新
 
-通过上面的 GitHub 脚本直链安装，即可使用 GitHub 更新通道。脚本通过固定的 `@updateURL` 检查 `main` 上的元数据，通过 `@downloadURL` 下载新版。Tampermonkey 会按管理器设置检查并安装更高版本。递增版本号并将 PR 合入 `main` 后，正式更新才会生效；推送功能分支或创建 PR 不会发布正式更新。
+- **GitHub 通道**：通过 GitHub 直链安装后，脚本使用固定的 `@updateURL`（`teams-transcript-export.meta.js`）与 `@downloadURL`（`teams-transcript-export.user.js`）跟踪 `main` 分支，版本号递增并合入 `main` 后自动推送更新。
+- **Greasy Fork 通道**：通过 Greasy Fork 安装的版本使用其独立更新通道，并已配置周期性从 GitHub `main` 自动同步源码。
 
-手动粘贴、名称/namespace 不同或没有更新地址的旧脚本，需要迁移一次：停用旧本地脚本，从 GitHub 安装正式脚本，再刷新会议页面。在新脚本的设置中确认更新 URL 正确且已启用检查更新。本地修改可能导致后续需要手动更新。Greasy Fork 使用独立发布通道，仅推送 GitHub 不会同步更新其脚本页面。
-
-## 自动语言切换
-
-源代码、默认元数据和主 README 使用英文。在“自动”模式下，如果 Teams 文档语言或浏览器首选语言以 `zh` 开头，工具栏使用简体中文；否则使用英文。点击语言按钮可依次切换：
-
-`自动 → English → 中文`
-
-设置由用户脚本管理器保存。它只切换工具栏语言，不会翻译会议文字记录。
-
-## 工作原理
-
-脚本在页面加载早期观察 Teams 已有的文字记录相关 `fetch` 和 XMLHttpRequest 响应。发现临时文字记录地址或原生条目后，优先使用结构化数据。如果没有捕获到该响应，则寻找 Teams 的虚拟滚动列表，逐步滚动、读取可见条目、按稳定 ID 合并，并在完成后恢复原来的滚动位置。已知总数时，只有条数和连续序号均核对通过才会导出；缺失条目时会进行第二次慢速采集，仍缺失则报错。
-
-原生数据会与当前可见条目及页面总数核对，过期下载地址失败时自动回退到页面采集。切换页面或会议时清理旧缓存并中止当前采集。若页面没有提供总数，仍可导出，但状态和文件名会标明 `unverified`（完整性未核验）。JSON 统一包含 `source`、`complete`、`expectedCount`、`count` 和规范化的 `entries`，不再直接输出原始接口响应。
-
-页面通常只提供每条转录的开始时间；DOM 导出的 VTT 结束时间由下一条开始时间推算，最后一条默认延长 5 秒。加入/离开等会议事件仍保留在 TXT 和 JSON 中，标记为 `kind: "event"`，VTT 只导出发言。若发言缺少开始时间，请使用 TXT 或 JSON。
-
-支持商业版 Teams、美国政府 Teams 子域，以及商业和主权云 SharePoint Online 中的文字记录播放器。Microsoft 可能随时调整内部接口和 DOM；如果某个会议无法使用，请提交 issue，并说明浏览器、Teams 域名和控制台错误。请勿把机密会议记录上传到公开 issue。
+---
 
 ## 隐私与权限
 
-- `GM_getValue` / `GM_setValue`：保存语言和导出格式。
-- `unsafeWindow`：观察页面本来就会发起的 `fetch` 响应，以识别文字记录元数据。
-- 脚本不会把文字记录发送给本项目、GitHub、Greasy Fork 或其他服务。
-- 导出文件通过浏览器 Blob API 在本地生成。
+本项目严格遵循**最小权限原则**，每次 PR 均通过 `npm run audit:permissions` 自动审计：
 
-请只导出你有权访问和保存的会议内容。本项目与 Microsoft 无隶属关系，也未获得 Microsoft 背书。
+| 权限 / 作用范围 | 用途 |
+| --- | --- |
+| `GM_getValue` / `GM_setValue` | 仅在本地保存你的导出格式与界面语言偏好 |
+| `unsafeWindow` | 被动观察页面自身发起的转录 `fetch` / `XMLHttpRequest` 响应 |
+| `@match`（仅 Teams 与 SharePoint 回放页） | 严格限定生效域名，绝不注入无关网站 |
+| 外部网络 / 第三方脚本 | **无。** 禁用 `@require`、`@connect`，无任何数据上报或遥测 |
 
-## 开发
+---
 
-发布的用户脚本保持可读，不需要构建步骤，也没有运行时依赖。
+## 开发与 CI/CD 质量门禁
+
+发布脚本保持源码可读，无需构建步骤、无运行时依赖。每次 PR 都会在 Node 20 与 22 环境下自动运行全套检查：
 
 ```bash
 npm ci
 npm run verify
 ```
 
-该命令会执行语法、元数据和单元测试。参与贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+| 检查项 | 命令 | 检查内容 |
+| --- | --- | --- |
+| 元数据与合规 | `scripts/validate-userscript.mjs` | 6 国语言元数据、版本一致性、Greasy Fork 规则 |
+| 元数据同步 | `scripts/sync-userscript-metadata.mjs --check` | 确保 `.meta.js` 与 `.user.js` 头部完全一致 |
+| 代码风格与 i18n | `npm run lint` | 代码规范、换行/缩进检查、6 国语言词条完整性校验 |
+| 权限与隐私审计 | `npm run audit:permissions` | `@grant` / `@match` 白名单校验、禁止正文外链 |
+| 单元与 DOM 回归测试 | `npm test` | 解析逻辑、多语言、虚拟滚动完整性、Shadow DOM 交互 |
+| 编译耗时与资源占用 | `npm run bench` | 文件体积、V8 编译耗时、冷启动加载耗时、2000 条导出延迟与堆内存增量 |
+
+贡献规范与安全说明请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [SECURITY.md](SECURITY.md)。
+
+---
+
+## 免责声明
+
+- **独立开源项目**：本项目由 **wild goose** 开发维护，**与 Microsoft Corporation 无任何隶属、授权或赞助关系**。“Microsoft”与“Microsoft Teams”均为 Microsoft Corporation 的注册商标。
+- **合规与授权责任**：请仅导出你有权访问、下载与保存的会议文字记录。使用者需自行承担遵守所在组织 IT 规范、保密协议及当地数据隐私法规的责任。
+- **按现状提供**：本软件依据 [MIT 许可证](LICENSE) 按“现状（AS IS）”提供，不附带任何明示或暗示的担保。Microsoft 可能随时调整 Teams 或 SharePoint 的内部接口与页面结构。
+- **反馈隐私提示**：提交公开 Issue 时，切勿附带任何机密会议内容、租户信息、Cookie、访问令牌或临时签名链接。
+
+---
 
 ## 致谢
 
-API 优先的思路参考了 Exis 的 [MS Teams Transcript Downloader Gist](https://gist.github.com/exisz/746cad1c40292c8f9386af7826321856)。该 Gist 未声明软件许可证，因此本项目没有复制其中的源代码。
+API 优先兜底的思路参考了 Exis 的 [MS Teams Transcript Downloader Gist](https://gist.github.com/exisz/746cad1c40292c8f9386af7826321856)。本仓库未复制其中任何源代码。
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 Wenyan Kong
+[MIT](LICENSE) © 2026 wild goose
