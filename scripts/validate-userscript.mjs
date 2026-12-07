@@ -6,12 +6,15 @@ const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url
 const metadata = source.match(/\/\/ ==UserScript==([\s\S]*?)\/\/ ==\/UserScript==/)?.[1] || '';
 
 assert.ok(metadata, 'Userscript metadata block is missing');
-for (const key of ['@name', '@namespace', '@version', '@description', '@license', '@match', '@run-at']) {
+for (const key of ['@name', '@namespace', '@version', '@description', '@author', '@license', '@match', '@run-at']) {
   assert.match(metadata, new RegExp(`^// ${key.replace('@', '\\@')}\\s+`, 'm'), `Missing ${key}`);
 }
 assert.match(metadata, /^\/\/ @name\s+Teams Transcript Exporter$/m, 'The default name must be English');
-assert.match(metadata, /^\/\/ @name:zh-CN\s+.+$/m, 'Simplified Chinese name is missing');
-assert.match(metadata, /^\/\/ @description:zh-CN\s+.+$/m, 'Simplified Chinese description is missing');
+for (const locale of ['zh-CN', 'fr', 'de', 'ko', 'ja']) {
+  assert.match(metadata, new RegExp(`^// @name:${locale}\\s+.+$`, 'm'), `Missing localized @name:${locale}`);
+  assert.match(metadata, new RegExp(`^// @description:${locale}\\s+.+$`, 'm'), `Missing localized @description:${locale}`);
+}
+assert.match(metadata, /^\/\/ @author\s+wild goose$/m, 'The published author must be wild goose');
 assert.match(metadata, /^\/\/ @license\s+MIT$/m, 'The published license must be MIT');
 assert.match(metadata, /^\/\/ @run-at\s+document-start$/m, 'Network discovery must start at document-start');
 assert.equal(metadata.match(/^\/\/ @version\s+(\S+)$/m)?.[1], pkg.version, 'Package and userscript versions must match');

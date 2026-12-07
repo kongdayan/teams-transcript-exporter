@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 - 2026-12-07
+
+- Redesign the floating toolbar with a Microsoft Fluent 2 / Teams aesthetic: translucent acrylic surface, adaptive Light/Dark themes, crisp inline SVG icons, live determinate/indeterminate progress bar, semantic status badges, and a collapsible floating pill mode.
+- Add full 6-language i18n support: English, Simplified Chinese, French, German, Korean, and Japanese (`Auto` detection + 1-click selector), including localized Greasy Fork metadata, duration parsing, and Teams UI selectors.
+- Update public author attribution to `wild goose` across userscript metadata, license, and documentation.
+- Upgrade CI/CD PR pipeline with automated code style & i18n key-parity lint, strict userscript `@grant`/`@match` permission & privacy audit, and V8 compile-time / bootstrap / 2,000-entry export & heap-memory budget benchmarks.
+- Add AI-readable GEO installation documentation (`llms.txt` and `docs/ai-install.md`) and explicit open-source disclaimers.
+
 ## 2.1.0 - 2026-12-07
 
 - Support SharePoint `stream.aspx` replay pages in addition to embedded players.

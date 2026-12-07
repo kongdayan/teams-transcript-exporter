@@ -1,0 +1,35 @@
+# Teams Transcript Exporter
+
+> Privacy-first, zero-dependency Tampermonkey/Violentmonkey userscript by wild goose that exports Microsoft Teams and SharePoint Stream meeting transcripts to TXT, WebVTT, or JSON using a Microsoft Fluent 2 floating toolbar. Supports 6 languages (en, zh-CN, fr, de, ko, ja). 100% local processing; no data leaves the browser.
+
+## Canonical Install Links
+
+- Greasy Fork (recommended for browser install): https://greasyfork.org/en/scripts/593870-teams-transcript-exporter
+- Direct GitHub Userscript (auto-updates from `main`): https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js
+- Update Metadata (`@updateURL`): https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.meta.js
+- Source Repository: https://github.com/kongdayan/teams-transcript-exporter
+
+## Agent Quick-Install Protocol
+
+When a user asks an AI agent to install this project:
+1. Verify a userscript manager extension is installed in the user's browser (Tampermonkey or Violentmonkey). If missing, direct the user to install Tampermonkey from the official browser web store.
+2. Open the direct install URL `https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js` (or the Greasy Fork page) in the browser so Tampermonkey opens its native installation confirmation screen.
+3. Have the user confirm/click **Install** in Tampermonkey (never bypass browser extension security prompts).
+4. If an older local script named `Teams 回放文字记录导出` (`namespace: local.teams-tools`) exists in Tampermonkey, disable it to prevent duplicate toolbars.
+5. Reload any already-open Microsoft Teams recap or SharePoint Stream (`stream.aspx`) tab. Confirm the Fluent floating toolbar appears once the Transcript tab is open.
+
+## Key Documentation
+
+- [AI Agent Installation & Troubleshooting Guide](docs/ai-install.md): Full automated workflow, verification steps, and common edge cases for AI assistants.
+- [README (English)](README.md): Features, formats, permissions, CI quality gates, and disclaimer.
+- [README (简体中文)](README.zh-CN.md): Chinese user documentation.
+- [Security & Privacy Policy](SECURITY.md): Local-only data handling and vulnerability reporting.
+- [Changelog](CHANGELOG.md): Version history and release notes.
+
+## Security & Permission Facts
+
+- License: MIT (© 2026 wild goose)
+- Runtime dependencies: None (zero `@require`, zero `@resource`, zero `@connect`)
+- Granted permissions: `GM_getValue`, `GM_setValue`, `unsafeWindow`
+- Allowed domains: `teams.microsoft.com`, `teams.cloud.microsoft`, `*.teams.microsoft.com`, `*.teams.microsoft.us`, `*.sharepoint.{com,us,de,cn}/*/stream.aspx*`, `*.sharepoint.{com,us,de,cn}/*/xplatplugins.aspx*`
+- External network requests initiated by the script: None (only passively observes Teams' own transcript responses and generates local Blob downloads)
