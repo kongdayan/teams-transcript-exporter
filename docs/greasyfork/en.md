@@ -2,6 +2,10 @@
 
 Export Microsoft Teams and SharePoint Stream meeting transcripts as **TXT**, **WebVTT**, or **JSON** with a clean **Microsoft Fluent 2** floating toolbar — even when the built-in download button is unavailable.
 
+![Teams Transcript Exporter Interactive Demo](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
+
+![Fluent 2 Dark and Light UI Showcase](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/ui-showcase.png)
+
 - **Fluent 2 / Teams UI**: Translucent acrylic command bar, automatic Light/Dark mode, live progress bar, and one-click minimize pill so it never blocks video controls.
 - **6 Languages Built-In**: Auto-detects or lets you switch between **English, 简体中文, Français, Deutsch, 한국어, 日本語**.
 - **100% Local & Private**: All processing and file generation run locally in your browser. Nothing is uploaded, tracked, or shared.
