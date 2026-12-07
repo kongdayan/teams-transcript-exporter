@@ -35,7 +35,9 @@ The toolbar appears only after the script detects transcript data or the transcr
 
 Install the GitHub version from the direct userscript link above to use the GitHub update channel. The script declares a stable `@updateURL` for its metadata and `@downloadURL` for its source on `main`. Tampermonkey can check for newer versions and install them according to your manager settings. Updates become available after a version bump is merged into `main`; feature branches and open PRs do not publish stable updates.
 
-A locally pasted script with a different name/namespace or no update URL needs a one-time migration: disable the old local script, install the official GitHub script, and reload the meeting page. Check the new script's settings for the update URL and enabled update checks. Local edits can require manual updates. Greasy Fork installations have their own publishing channel; pushing to GitHub does not update the Greasy Fork listing.
+A locally pasted script with a different name/namespace or no update URL needs a one-time migration: disable the old local script, install the official GitHub script, and reload the meeting page. Check the new script's settings for the update URL and enabled update checks. Local edits can require manual updates.
+
+Greasy Fork installations use their own update channel. The project listing is configured to periodically sync the userscript from GitHub `main`, so a merged version bump can also reach Greasy Fork users after its next successful sync. This is not an immediate push-triggered update; listing descriptions are maintained separately.
 
 ## Language behavior
 
