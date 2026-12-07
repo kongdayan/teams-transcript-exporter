@@ -51,6 +51,12 @@ const publicFiles = [
   'README.md',
   'README.zh-CN.md',
   'docs/greasyfork-listing.md',
+  'docs/greasyfork/en.md',
+  'docs/greasyfork/zh-CN.md',
+  'docs/greasyfork/fr.md',
+  'docs/greasyfork/de.md',
+  'docs/greasyfork/ko.md',
+  'docs/greasyfork/ja.md',
 ];
 for (const rel of publicFiles) {
   const text = await readFile(path.join(root, rel), 'utf8');
