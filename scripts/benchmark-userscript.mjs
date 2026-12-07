@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendFile, readFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import vm from 'node:vm';
@@ -80,7 +80,7 @@ const table = [
   '',
   '| Metric | Measured | Budget | Status |',
   '| --- | ---: | ---: | :---: |',
-  ...metrics.map((m) => `| ${m.name} | ${m.value} | ${m.budget} | ${m.ok ? 'PASS' : 'FAIL'} |`),
+  ...metrics.map((m) => `| ${m.name} | \`${m.value}\` | ${m.budget} | ${m.ok ? '✅ PASS' : '❌ FAIL'} |`),
   '',
 ].join('\n');
 
@@ -88,6 +88,9 @@ console.log(table);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${table}\n`);
+}
+if (process.env.BENCH_REPORT_PATH) {
+  await writeFile(process.env.BENCH_REPORT_PATH, `${table}\n`, 'utf8');
 }
 
 const failed = metrics.filter((m) => !m.ok);
