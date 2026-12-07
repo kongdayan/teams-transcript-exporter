@@ -13,6 +13,14 @@
 
 所有解析与文件生成均 **100% 在浏览器本地完成**，不上传任何会议内容，无统计、无广告、无外部依赖。
 
+## 效果预览
+
+![Teams 会议文字记录导出器 Fluent 2 交互演示](docs/assets/demo.gif)
+
+![Fluent 2 深色与浅色主题工具栏对比](docs/assets/ui-showcase.png)
+
+> 透明去背高清单图（便于媒体/文档引用）：[深色模式 (`ui-dark.png`)](docs/assets/ui-dark.png) · [浅色模式 (`ui-light.png`)](docs/assets/ui-light.png)
+
 ---
 
 ## 核心特性

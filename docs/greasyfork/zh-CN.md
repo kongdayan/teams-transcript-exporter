@@ -2,6 +2,10 @@
 
 采用 **Microsoft Fluent 2** 微软审美风格的浮动工具栏，将你有权查看的 Microsoft Teams 或 SharePoint Stream 会议文字记录导出为 **TXT**、**WebVTT** 或 **JSON**，即使页面没有提供下载按钮。
 
+![Teams 会议文字记录导出器交互演示](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
+
+![Fluent 2 深浅色界面预览](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/ui-showcase.png)
+
 - **Fluent 2 / Teams 原生风格**：亚克力半透明工具栏，浅色/深色主题自动适配，内置实时进度条与一键最小化悬浮球，不遮挡视频进度条。
 - **内置 6 国语言**：自动识别或一键切换 **简体中文、English、Français、Deutsch、한국어、日本語**。
 - **100% 本地隐私处理**：所有解析与文件生成均在浏览器本地完成，不上传会议内容，无统计、无广告。

@@ -13,6 +13,14 @@ A fast, privacy-first Tampermonkey / Violentmonkey userscript with a **Microsoft
 
 All parsing and file generation run **100% locally in your browser**. Nothing is uploaded, tracked, or shared.
 
+## Preview
+
+![Interactive demo of Teams Transcript Exporter Fluent 2 toolbar](docs/assets/demo.gif)
+
+![Fluent 2 Dark and Light theme toolbar showcase](docs/assets/ui-showcase.png)
+
+> Transparent background cutouts for media/docs: [Dark UI (`ui-dark.png`)](docs/assets/ui-dark.png) · [Light UI (`ui-light.png`)](docs/assets/ui-light.png)
+
 ---
 
 ## Highlights
