@@ -1,6 +1,6 @@
 {
   "name": "teams-transcript-exporter",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "author": "wild goose",
   "description": "A privacy-friendly userscript with a Microsoft Fluent UI that exports Microsoft Teams meeting transcripts.",
