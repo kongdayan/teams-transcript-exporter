@@ -6,7 +6,7 @@
 // @name:ko      Teams 회의 대본 내보내기
 // @name:ja      Teams 会議トランスクリプトエクスポーター
 // @namespace    https://github.com/kongdayan/teams-transcript-exporter
-// @version      2.2.0
+// @version      2.3.0
 // @description  Export Microsoft Teams meeting transcripts as TXT, VTT, or JSON with a Fluent UI, even when the built-in download option is unavailable.
 // @description:zh-CN 使用 Microsoft Fluent 风格界面将 Microsoft Teams 会议文字记录导出为 TXT、VTT 或 JSON，即使页面没有提供下载按钮。
 // @description:fr Exportez les transcriptions de réunions Microsoft Teams en TXT, VTT ou JSON avec une interface Fluent, même sans bouton de téléchargement intégré.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 - 2026-12-08
+
+- Auto-detect the interface language from the page and browser/system locale (`document.documentElement.lang`, `navigator.languages`, `navigator.language`) and remove the manual language dropdown for a more compact toolbar.
+- Support multi-select export formats (`TXT`, `VTT`, `JSON`) with inline toggle pills so a single collection pass generates and downloads all selected files without fetching or scrolling twice.
+- Replace the leftmost static document icon with a 6-dot drag handle (`.drag-handle`) to reposition the floating toolbar, and support dragging the collapsed pill without triggering expand, with viewport clamping and persisted position.
+
 ## 2.2.0 - 2026-12-07
 
 - Redesign the floating toolbar with a Microsoft Fluent 2 / Teams aesthetic: translucent acrylic surface, adaptive Light/Dark themes, crisp inline SVG icons, live determinate/indeterminate progress bar, semantic status badges, and a collapsible floating pill mode.
