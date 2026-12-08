@@ -51,14 +51,6 @@
   const SUPPORTED_LANGUAGES = ['en', 'zh-CN', 'fr', 'de', 'ko', 'ja'];
   const LANGUAGE_MODES = ['auto', ...SUPPORTED_LANGUAGES];
   const EXPORT_FORMATS = ['txt', 'vtt', 'json'];
-  const LANGUAGE_NATIVE_LABELS = {
-    en: 'English',
-    'zh-CN': '简体中文',
-    fr: 'Français',
-    de: 'Deutsch',
-    ko: '한국어',
-    ja: '日本語',
-  };
 
   const messages = {
     en: {
@@ -66,9 +58,8 @@
       export: 'Export',
       exporting: 'Exporting…',
       exportTitle: 'Export the complete meeting transcript',
-      formatTitle: 'Export format',
-      languageTitle: 'Interface language',
-      modeAuto: 'Auto',
+      formatTitle: 'Export formats',
+      dragTitle: 'Drag to move',
       collapseTitle: 'Minimize exporter toolbar',
       expandTitle: 'Open Teams Transcript Exporter',
       collecting: 'Collecting… {count}',
@@ -93,9 +84,8 @@
       export: '导出',
       exporting: '导出中…',
       exportTitle: '导出完整会议文字记录',
-      formatTitle: '导出格式',
-      languageTitle: '界面语言',
-      modeAuto: '自动',
+      formatTitle: '导出格式（可多选）',
+      dragTitle: '拖动移动位置',
       collapseTitle: '最小化导出工具栏',
       expandTitle: '展开 Teams 会议文字记录导出器',
       collecting: '正在收集… {count}',
@@ -120,9 +110,8 @@
       export: 'Exporter',
       exporting: 'Export…',
       exportTitle: 'Exporter la transcription complète de la réunion',
-      formatTitle: 'Format d’exportation',
-      languageTitle: 'Langue de l’interface',
-      modeAuto: 'Auto',
+      formatTitle: 'Formats d’exportation',
+      dragTitle: 'Glisser pour déplacer',
       collapseTitle: 'Réduire la barre d’exportation',
       expandTitle: 'Ouvrir l’exportateur de transcription Teams',
       collecting: 'Collecte… {count}',
@@ -147,9 +136,8 @@
       export: 'Exportieren',
       exporting: 'Exportiert…',
       exportTitle: 'Vollständiges Besprechungstranskript exportieren',
-      formatTitle: 'Exportformat',
-      languageTitle: 'Sprache der Oberfläche',
-      modeAuto: 'Auto',
+      formatTitle: 'Exportformate',
+      dragTitle: 'Zum Verschieben ziehen',
       collapseTitle: 'Exportleiste minimieren',
       expandTitle: 'Teams-Transkript-Exporter öffnen',
       collecting: 'Sammle… {count}',
@@ -175,8 +163,7 @@
       exporting: '내보내는 중…',
       exportTitle: '전체 회의 대본 내보내기',
       formatTitle: '내보내기 형식',
-      languageTitle: '인터페이스 언어',
-      modeAuto: '자동',
+      dragTitle: '드래그하여 이동',
       collapseTitle: '도구 모음 최소화',
       expandTitle: 'Teams 회의 대본 내보내기 열기',
       collecting: '수집 중… {count}',
@@ -202,8 +189,7 @@
       exporting: '出力中…',
       exportTitle: '会議トランスクリプト全体をエクスポート',
       formatTitle: 'エクスポート形式',
-      languageTitle: '表示言語',
-      modeAuto: '自動',
+      dragTitle: 'ドラッグして移動',
       collapseTitle: 'ツールバーを最小化',
       expandTitle: 'Teams 会議トランスクリプトエクスポーターを開く',
       collecting: '収集中… {count}',
@@ -229,9 +215,9 @@
     transcriptUrl: '',
     nativePayload: null,
     pageFetch: null,
-    languageMode: 'auto',
-    exportFormat: 'txt',
+    exportFormats: ['txt'],
     collapsed: false,
+    position: null,
     ui: null,
     installTimer: 0,
     context: '',
@@ -273,8 +259,17 @@
     try { if (typeof GM_setValue === 'function') GM_setValue(key, value); }
     catch (error) { console.warn(`${PREFIX} Could not save ${key}`, error); }
   }
+  function normalizeExportFormats(value) {
+    const list = Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []);
+    const normalized = EXPORT_FORMATS.filter((format) => list.includes(format));
+    return normalized.length ? normalized : ['txt'];
+  }
   function getLanguage() {
-    return resolveLanguage(state.languageMode, globalThis.document?.documentElement?.lang, globalThis.navigator?.languages || []);
+    const nav = globalThis.navigator;
+    const navLanguages = Array.isArray(nav?.languages) && nav.languages.length
+      ? nav.languages
+      : (nav?.language ? [nav.language] : []);
+    return resolveLanguage('auto', globalThis.document?.documentElement?.lang, navLanguages);
   }
   function t(key, values) {
     const language = getLanguage();
@@ -604,14 +599,33 @@
     }
   }
 
+  function buildExportFiles(result, formats, basename, unknownSpeaker) {
+    const exportedAt = new Date().toISOString();
+    return formats.map((format) => {
+      if (format === 'vtt') return { format, filename: `${basename}.vtt`, content: makeVtt(result.entries, unknownSpeaker), mimeType: 'text/vtt' };
+      if (format === 'json') {
+        return {
+          format,
+          filename: `${basename}.json`,
+          content: JSON.stringify({
+            title: document.title, exportedAt, source: result.source,
+            complete: result.complete, expectedCount: result.expectedCount,
+            count: result.entries.length, entries: result.entries,
+          }, null, 2),
+          mimeType: 'application/json',
+        };
+      }
+      return { format, filename: `${basename}.txt`, content: makeTxt(result.entries, unknownSpeaker), mimeType: 'text/plain' };
+    });
+  }
+
   async function exportTranscript() {
     const ui = ensureUi(); if (!ui || ui.busy) return;
-    const format = state.exportFormat; const context = syncContext();
+    const formats = normalizeExportFormats(state.exportFormats); const context = syncContext();
     ui.busy = true;
     ui.panel.dataset.busy = 'true';
     ui.exportButton.disabled = true;
-    ui.formatSelect.disabled = true;
-    ui.languageSelect.disabled = true;
+    ui.formatButtons.forEach((button) => { button.disabled = true; });
     ui.cancelButton.hidden = false;
     ui.exportLabel.textContent = t('exporting');
     state.controller = new AbortController();
@@ -627,12 +641,16 @@
       if (!result.entries.length) throw new Error(t('noTranscript'));
       const basename = `${meetingTitle()}-${new Date().toISOString().replace(/[:.]/g, '-')}${result.complete ? '' : '-unverified'}`;
       const unknown = t('unknownSpeaker');
-      if (format === 'vtt') downloadFile(`${basename}.vtt`, makeVtt(result.entries, unknown), 'text/vtt');
-      else if (format === 'json') downloadFile(`${basename}.json`, JSON.stringify({ title: document.title, exportedAt: new Date().toISOString(),
-        source: result.source, complete: result.complete, expectedCount: result.expectedCount, count: result.entries.length, entries: result.entries }, null, 2), 'application/json');
-      else downloadFile(`${basename}.txt`, makeTxt(result.entries, unknown), 'text/plain');
-      const count = format === 'vtt' ? result.entries.filter((entry) => entry.kind !== 'event').length : result.entries.length;
-      setStatus(ui, t(result.complete ? 'verified' : 'unverified', { count }), result.complete ? 'success' : 'warn');
+      const files = buildExportFiles(result, formats, basename, unknown);
+      for (let i = 0; i < files.length; i++) {
+        if (i > 0) await sleep(120);
+        downloadFile(files[i].filename, files[i].content, files[i].mimeType);
+      }
+      const count = formats.length === 1 && formats[0] === 'vtt'
+        ? result.entries.filter((entry) => entry.kind !== 'event').length
+        : result.entries.length;
+      const suffix = formats.length > 1 ? ` (${formats.map((f) => f.toUpperCase()).join(', ')})` : '';
+      setStatus(ui, `${t(result.complete ? 'verified' : 'unverified', { count })}${suffix}`, result.complete ? 'success' : 'warn');
     } catch (error) {
       // Do not log native payloads or signed URLs to the console.
       setStatus(ui, t('exportFailed', { message: error?.message || String(error) }), 'error');
@@ -640,8 +658,7 @@
       ui.busy = false;
       ui.panel.dataset.busy = 'false';
       ui.exportButton.disabled = false;
-      ui.formatSelect.disabled = false;
-      ui.languageSelect.disabled = false;
+      ui.formatButtons.forEach((button) => { button.disabled = false; });
       ui.cancelButton.hidden = true;
       ui.exportLabel.textContent = t('export');
       setProgress(ui, 0, 0);
@@ -661,19 +678,99 @@
     return 'auto';
   }
 
+  function syncFormatButtons(ui) {
+    if (!ui) return;
+    const active = new Set(normalizeExportFormats(state.exportFormats));
+    ui.formatButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', active.has(button.dataset.format) ? 'true' : 'false');
+    });
+  }
+
+  function applyPanelPosition(ui, left, top) {
+    if (!ui || !Number.isFinite(left) || !Number.isFinite(top)) return;
+    const margin = 8;
+    const viewportWidth = globalThis.window?.innerWidth || 1024;
+    const viewportHeight = globalThis.window?.innerHeight || 768;
+    const rect = ui.panel.getBoundingClientRect();
+    const maxLeft = Math.max(margin, viewportWidth - rect.width - margin);
+    const maxTop = Math.max(margin, viewportHeight - rect.height - margin);
+    const clampedLeft = Math.round(Math.min(Math.max(margin, left), maxLeft));
+    const clampedTop = Math.round(Math.min(Math.max(margin, top), maxTop));
+    ui.panel.style.left = `${clampedLeft}px`;
+    ui.panel.style.top = `${clampedTop}px`;
+    ui.panel.style.right = 'auto';
+    ui.panel.style.bottom = 'auto';
+    state.position = { left: clampedLeft, top: clampedTop };
+  }
+
+  function clampPanelPosition(ui) {
+    if (ui && state.position) applyPanelPosition(ui, state.position.left, state.position.top);
+  }
+
+  function attachDrag(handle, ui, { suppressClickOnDrag = false } = {}) {
+    let suppressNextClick = false;
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const rect = ui.panel.getBoundingClientRect();
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const originLeft = rect.left;
+      const originTop = rect.top;
+      let moved = false;
+
+      const onMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) >= 4) {
+          moved = true;
+          ui.panel.dataset.dragging = 'true';
+        }
+        if (moved) {
+          moveEvent.preventDefault?.();
+          applyPanelPosition(ui, originLeft + dx, originTop + dy);
+        }
+      };
+
+      const onUp = () => {
+        globalThis.window?.removeEventListener('pointermove', onMove);
+        globalThis.window?.removeEventListener('pointerup', onUp);
+        globalThis.window?.removeEventListener('pointercancel', onUp);
+        if (moved) {
+          ui.panel.dataset.dragging = 'false';
+          writeSetting('panelPosition', state.position);
+          if (suppressClickOnDrag) {
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 0);
+          }
+        }
+      };
+
+      globalThis.window?.addEventListener('pointermove', onMove);
+      globalThis.window?.addEventListener('pointerup', onUp);
+      globalThis.window?.addEventListener('pointercancel', onUp);
+    });
+
+    if (suppressClickOnDrag) {
+      handle.addEventListener('click', (event) => {
+        if (suppressNextClick) {
+          event.stopImmediatePropagation();
+          event.preventDefault();
+          suppressNextClick = false;
+        }
+      }, true);
+    }
+  }
+
   function updateUiText() {
     const ui = state.ui; if (!ui) return;
     ui.exportLabel.textContent = ui.busy ? t('exporting') : t('export');
     ui.exportButton.title = t('exportTitle');
     ui.exportButton.setAttribute('aria-label', ui.exportButton.title);
     ui.cancelButton.textContent = t('cancel');
-    ui.formatSelect.title = t('formatTitle');
-    ui.formatSelect.setAttribute('aria-label', ui.formatSelect.title);
-    ui.languageSelect.title = t('languageTitle');
-    ui.languageSelect.setAttribute('aria-label', ui.languageSelect.title);
-    const autoOption = ui.languageSelect.querySelector('option[value="auto"]');
-    if (autoOption) autoOption.textContent = t('modeAuto');
-    ui.languageSelect.value = state.languageMode;
+    ui.formatGroup.title = t('formatTitle');
+    ui.formatGroup.setAttribute('aria-label', ui.formatGroup.title);
+    ui.dragHandle.title = t('dragTitle');
+    ui.dragHandle.setAttribute('aria-label', ui.dragHandle.title);
     ui.collapseButton.title = t('collapseTitle');
     ui.collapseButton.setAttribute('aria-label', ui.collapseButton.title);
     ui.expandButton.title = t('expandTitle');
@@ -687,6 +784,7 @@
     ui.bar.hidden = state.collapsed;
     ui.status.hidden = state.collapsed;
     ui.expandButton.hidden = !state.collapsed;
+    clampPanelPosition(ui);
   }
 
   function ensureUi() {
@@ -773,41 +871,26 @@
           gap: 6px;
           padding: 6px;
         }
-        .brand-mark {
+        .drag-handle {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 28px;
-          height: 28px;
+          width: 22px;
+          height: 32px;
+          padding: 0;
           border-radius: 7px;
-          background: rgba(91, 95, 199, 0.18);
-          color: #8b8ff7;
+          background: transparent;
+          color: var(--text-muted);
+          cursor: grab;
+          touch-action: none;
+          user-select: none;
           flex: 0 0 auto;
         }
-        .panel[data-theme="light"] .brand-mark { color: var(--brand); }
-        @media (prefers-color-scheme: light) {
-          .panel[data-theme="auto"] .brand-mark { color: var(--brand); }
-        }
-        .field {
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-        }
-        .field-icon {
-          position: absolute;
-          left: 8px;
-          pointer-events: none;
-          color: var(--text-muted);
-          display: inline-flex;
-        }
-        .field-chevron {
-          position: absolute;
-          right: 7px;
-          pointer-events: none;
-          color: var(--text-muted);
-          display: inline-flex;
-        }
-        button, select {
+        .drag-handle:hover { background: var(--bg-hover); color: var(--text); }
+        .panel[data-dragging="true"] { transition: none !important; user-select: none; }
+        .panel[data-dragging="true"] .drag-handle,
+        .panel[data-dragging="true"] .expand { cursor: grabbing; }
+        button {
           height: 32px;
           border: 1px solid transparent;
           border-radius: 7px;
@@ -816,28 +899,51 @@
           cursor: pointer;
           transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease, opacity 120ms ease;
         }
-        button:focus-visible, select:focus-visible {
+        button:focus-visible {
           outline: 2px solid var(--brand);
           outline-offset: 1px;
         }
-        select {
-          appearance: none;
-          -webkit-appearance: none;
+        .format-group {
+          display: inline-flex;
+          align-items: center;
+          gap: 2px;
+          height: 32px;
+          padding: 2px;
+          box-sizing: border-box;
+          border: 1px solid var(--border);
+          border-radius: 7px;
           background: var(--bg-control);
-          border-color: var(--border);
-          padding: 0 24px 0 9px;
-          font-size: 12px;
+        }
+        .format-option {
+          height: 26px;
+          padding: 0 8px;
+          border-radius: 5px;
+          background: transparent;
+          color: var(--text-muted);
+          font-size: 11px;
           font-weight: 600;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
         }
-        select:hover:not(:disabled) { background: var(--bg-hover); }
-        select:disabled { opacity: 0.55; cursor: not-allowed; }
-        select option { background: #292929; color: #ffffff; }
-        .panel[data-theme="light"] select option { background: #ffffff; color: #242424; }
+        .format-option:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+        .format-option[aria-pressed="true"] {
+          background: rgba(91, 95, 199, 0.30);
+          border-color: rgba(139, 143, 247, 0.45);
+          color: #ffffff;
+        }
+        .panel[data-theme="light"] .format-option[aria-pressed="true"] {
+          background: rgba(91, 95, 199, 0.14);
+          border-color: rgba(91, 95, 199, 0.36);
+          color: var(--brand);
+        }
         @media (prefers-color-scheme: light) {
-          .panel[data-theme="auto"] select option { background: #ffffff; color: #242424; }
+          .panel[data-theme="auto"] .format-option[aria-pressed="true"] {
+            background: rgba(91, 95, 199, 0.14);
+            border-color: rgba(91, 95, 199, 0.36);
+            color: var(--brand);
+          }
         }
-        .format { min-width: 66px; text-transform: uppercase; letter-spacing: 0.02em; }
-        .language { padding-left: 26px; max-width: 112px; }
+        .format-option:disabled { opacity: 0.55; cursor: not-allowed; }
         .export {
           display: inline-flex;
           align-items: center;
@@ -885,6 +991,8 @@
           border-radius: 999px;
           background: transparent;
           color: #ffffff;
+          touch-action: none;
+          user-select: none;
         }
         .expand:hover { background: rgba(255, 255, 255, 0.12); }
         .progress {
@@ -924,13 +1032,12 @@
         }
         @media (max-width: 520px) {
           .panel { right: 10px; bottom: 10px; }
-          .brand-mark { display: none; }
           .bar { gap: 4px; padding: 5px; }
+          .format-option { padding: 0 6px; }
           .export { min-width: 78px; padding: 0 10px; }
-          .language { max-width: 92px; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .panel, button, select, .progress-fill, .spinner { animation: none !important; transition: none !important; }
+          .panel, button, .progress-fill, .spinner { animation: none !important; transition: none !important; }
         }
         @media (prefers-reduced-motion: no-preference) {
           .panel { animation: enter 180ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -939,28 +1046,23 @@
           }
         }
       </style>
-      <div class="panel" role="toolbar" data-theme="${theme}" data-busy="false" data-collapsed="false">
+      <div class="panel" role="toolbar" data-theme="${theme}" data-busy="false" data-collapsed="false" data-dragging="false">
         <div class="bar">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M5.5 3A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3h-9ZM6.5 7h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5Zm0 3h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5Zm0 3h4.5a.75.75 0 0 1 0 1.5H6.5a.75.75 0 0 1 0-1.5Z" fill="currentColor"/></svg>
-          </span>
-          <span class="field">
-            <select class="format"><option value="txt">TXT</option><option value="vtt">VTT</option><option value="json">JSON</option></select>
-            <span class="field-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </span>
-          <span class="field">
-            <span class="field-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.3"/><path d="M2 8h12M8 1.75c1.8 1.9 2.75 4 2.75 6.25S9.8 12.35 8 14.25M8 1.75C6.2 3.65 5.25 5.75 5.25 8S6.2 12.35 8 14.25" stroke="currentColor" stroke-width="1.2"/></svg></span>
-            <select class="language">
-              <option value="auto">Auto</option>
-              <option value="en">${LANGUAGE_NATIVE_LABELS.en}</option>
-              <option value="zh-CN">${LANGUAGE_NATIVE_LABELS['zh-CN']}</option>
-              <option value="fr">${LANGUAGE_NATIVE_LABELS.fr}</option>
-              <option value="de">${LANGUAGE_NATIVE_LABELS.de}</option>
-              <option value="ko">${LANGUAGE_NATIVE_LABELS.ko}</option>
-              <option value="ja">${LANGUAGE_NATIVE_LABELS.ja}</option>
-            </select>
-            <span class="field-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </span>
+          <button class="drag-handle" type="button">
+            <svg width="10" height="14" viewBox="0 0 10 14" fill="none" aria-hidden="true">
+              <circle cx="2.75" cy="2.5" r="1.2" fill="currentColor"/>
+              <circle cx="7.25" cy="2.5" r="1.2" fill="currentColor"/>
+              <circle cx="2.75" cy="7" r="1.2" fill="currentColor"/>
+              <circle cx="7.25" cy="7" r="1.2" fill="currentColor"/>
+              <circle cx="2.75" cy="11.5" r="1.2" fill="currentColor"/>
+              <circle cx="7.25" cy="11.5" r="1.2" fill="currentColor"/>
+            </svg>
+          </button>
+          <div class="format-group" role="group">
+            <button class="format-option" type="button" data-format="txt" aria-pressed="false">TXT</button>
+            <button class="format-option" type="button" data-format="vtt" aria-pressed="false">VTT</button>
+            <button class="format-option" type="button" data-format="json" aria-pressed="false">JSON</button>
+          </div>
           <button class="export" type="button">
             <span class="download-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.25v7.5m0 0L5.25 7M8 9.75L10.75 7M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="spinner" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.7"/><path d="M13.5 8A5.5 5.5 0 0 0 8 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
@@ -979,10 +1081,11 @@
       </div>`;
     const panel = shadow.querySelector('.panel');
     const bar = shadow.querySelector('.bar');
+    const dragHandle = shadow.querySelector('.drag-handle');
+    const formatGroup = shadow.querySelector('.format-group');
+    const formatButtons = [...shadow.querySelectorAll('.format-option')];
     const exportButton = shadow.querySelector('.export');
     const exportLabel = shadow.querySelector('.export-label');
-    const formatSelect = shadow.querySelector('.format');
-    const languageSelect = shadow.querySelector('.language');
     const cancelButton = shadow.querySelector('.cancel');
     const collapseButton = shadow.querySelector('.collapse');
     const expandButton = shadow.querySelector('.expand');
@@ -990,26 +1093,35 @@
     const progressFill = shadow.querySelector('.progress-fill');
     const status = shadow.querySelector('.status');
 
+    state.ui = {
+      host, shadow, panel, bar, dragHandle, formatGroup, formatButtons, exportButton, exportLabel,
+      cancelButton, collapseButton, expandButton, progress, progressFill, status, busy: false,
+    };
+
     cancelButton.addEventListener('click', () => state.controller?.abort());
-    formatSelect.value = state.exportFormat;
     exportButton.addEventListener('click', exportTranscript);
-    formatSelect.addEventListener('change', () => {
-      state.exportFormat = EXPORT_FORMATS.includes(formatSelect.value) ? formatSelect.value : 'txt';
-      writeSetting('exportFormat', state.exportFormat);
-    });
-    languageSelect.value = state.languageMode;
-    languageSelect.addEventListener('change', () => {
-      state.languageMode = LANGUAGE_MODES.includes(languageSelect.value) ? languageSelect.value : 'auto';
-      writeSetting('languageMode', state.languageMode);
-      updateUiText();
+    formatButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const format = button.dataset.format;
+        if (!EXPORT_FORMATS.includes(format)) return;
+        const current = normalizeExportFormats(state.exportFormats);
+        const exists = current.includes(format);
+        if (exists && current.length <= 1) return;
+        state.exportFormats = normalizeExportFormats(exists ? current.filter((item) => item !== format) : [...current, format]);
+        writeSetting('exportFormats', state.exportFormats);
+        syncFormatButtons(state.ui);
+      });
     });
     collapseButton.addEventListener('click', () => { state.collapsed = true; applyCollapsedState(state.ui); });
     expandButton.addEventListener('click', () => { state.collapsed = false; applyCollapsedState(state.ui); });
+    attachDrag(dragHandle, state.ui);
+    attachDrag(expandButton, state.ui, { suppressClickOnDrag: true });
+    if (!globalThis.window?.__teamsTranscriptExporterResizeBound) {
+      globalThis.window?.addEventListener('resize', () => clampPanelPosition(state.ui));
+      if (globalThis.window) globalThis.window.__teamsTranscriptExporterResizeBound = true;
+    }
 
-    state.ui = {
-      host, shadow, panel, bar, exportButton, exportLabel, formatSelect, languageSelect,
-      cancelButton, collapseButton, expandButton, progress, progressFill, status, busy: false,
-    };
+    syncFormatButtons(state.ui);
     updateUiText();
     applyCollapsedState(state.ui);
     return state.ui;
@@ -1072,17 +1184,22 @@
     state.installTimer = setTimeout(() => { state.installTimer = 0; install(); }, 250);
   }
   function bootstrap() {
-    const language = readSetting('languageMode', 'auto'); const format = readSetting('exportFormat', 'txt');
-    state.languageMode = LANGUAGE_MODES.includes(language) ? language : 'auto'; state.exportFormat = EXPORT_FORMATS.includes(format) ? format : 'txt';
+    const savedFormats = readSetting('exportFormats', null);
+    const legacyFormat = savedFormats === null ? readSetting('exportFormat', 'txt') : null;
+    state.exportFormats = normalizeExportFormats(savedFormats ?? legacyFormat);
+    const savedPosition = readSetting('panelPosition', null);
+    state.position = savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)
+      ? { left: savedPosition.left, top: savedPosition.top }
+      : null;
     installNetworkCapture();
     const observe = () => { new MutationObserver(scheduleInstall).observe(document.documentElement, { childList: true, subtree: true }); install(); };
     if (document.documentElement) observe(); else document.addEventListener('DOMContentLoaded', observe, { once: true });
   }
 
   return {
-    SUPPORTED_LANGUAGES, LANGUAGE_MODES, cleanText, detectLanguage, resolveLanguage, parseIsoDuration, parseClock,
-    parseLocalizedDuration, parseTimeMs, extractTimeLabel, formatTimestamp, findTranscriptUrl, findNativeTranscript,
-    normalizeNativeTranscript, parseVisibleEntries, checkCompleteness, collectTranscriptFromDom, nativeMatchesDom,
-    makeTxt, makeVtt, sanitizeFilename, bootstrap,
+    SUPPORTED_LANGUAGES, LANGUAGE_MODES, EXPORT_FORMATS, cleanText, detectLanguage, resolveLanguage,
+    normalizeExportFormats, parseIsoDuration, parseClock, parseLocalizedDuration, parseTimeMs, extractTimeLabel,
+    formatTimestamp, findTranscriptUrl, findNativeTranscript, normalizeNativeTranscript, parseVisibleEntries,
+    checkCompleteness, collectTranscriptFromDom, nativeMatchesDom, makeTxt, makeVtt, sanitizeFilename, bootstrap,
   };
 });

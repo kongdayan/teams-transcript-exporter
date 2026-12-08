@@ -77,3 +77,11 @@ test('filenames are safe across desktop operating systems', () => {
   assert.equal(exporter.sanitizeFilename(' Q3: Review / Teams? '), 'Q3- Review - Teams-');
   assert.equal(exporter.sanitizeFilename(''), 'teams-transcript');
 });
+
+test('export format selection supports multi-select with canonical ordering and fallback', () => {
+  assert.deepEqual(exporter.normalizeExportFormats(['json', 'txt']), ['txt', 'json']);
+  assert.deepEqual(exporter.normalizeExportFormats(['json', 'vtt', 'txt', 'json']), ['txt', 'vtt', 'json']);
+  assert.deepEqual(exporter.normalizeExportFormats('vtt'), ['vtt']);
+  assert.deepEqual(exporter.normalizeExportFormats([]), ['txt']);
+  assert.deepEqual(exporter.normalizeExportFormats(['unknown']), ['txt']);
+});
