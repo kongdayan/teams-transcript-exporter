@@ -32,17 +32,32 @@ for (let i = 0; i < 5; i++) {
 compileSamples.sort((a, b) => a - b);
 const compileMs = compileSamples[Math.floor(compileSamples.length / 2)];
 
-// 2. Cold-start bootstrap + UI mount time in JSDOM
-const dom = new JSDOM(
-  '<title>Benchmark Meeting</title><div id="scrollToTargetTargetedFocusZone"><div role="group" aria-label="Ada 00:01"><span data-transcript-copy-field="text" data-transcript-entry-id="b/1" aria-posinset="1" aria-setsize="1">Hello</span></div></div>',
-  { url: 'https://example.sharepoint.com/personal/test/_layouts/15/stream.aspx?id=bench', runScripts: 'outside-only' }
-);
-const bootStart = performance.now();
-dom.window.eval(source);
-const bootstrapMs = performance.now() - bootStart;
-const uiMounted = Boolean(dom.window.document.getElementById('teams-transcript-exporter-host')?.shadowRoot);
-dom.window.close();
-assert.ok(uiMounted, 'Expected Shadow DOM UI to mount during benchmark');
+// 2. Bootstrap + UI mount time (median of 5 fresh JSDOM instances after 1 warmup)
+function measureBootstrap() {
+  const dom = new JSDOM(
+    '<title>Benchmark Meeting</title><div id="scrollToTargetTargetedFocusZone"><div role="group" aria-label="Ada 00:01"><span data-transcript-copy-field="text" data-transcript-entry-id="b/1" aria-posinset="1" aria-setsize="1">Hello</span></div></div>',
+    { url: 'https://example.sharepoint.com/personal/test/_layouts/15/stream.aspx?id=bench', runScripts: 'outside-only' }
+  );
+  try {
+    const bootStart = performance.now();
+    dom.window.eval(source);
+    const elapsedMs = performance.now() - bootStart;
+    const uiMounted = Boolean(dom.window.document.getElementById('teams-transcript-exporter-host')?.shadowRoot);
+    assert.ok(uiMounted, 'Expected Shadow DOM UI to mount during benchmark');
+    return elapsedMs;
+  } finally {
+    dom.window.close();
+  }
+}
+
+// Prime JSDOM's lazy-loaded internals (including Shadow DOM style parsing).
+measureBootstrap();
+const bootstrapSamples = [];
+for (let i = 0; i < 5; i++) {
+  bootstrapSamples.push(measureBootstrap());
+}
+bootstrapSamples.sort((a, b) => a - b);
+const bootstrapMs = bootstrapSamples[Math.floor(bootstrapSamples.length / 2)];
 
 // 3. Throughput & heap footprint on 2,000 transcript entries
 const payload = {
@@ -70,7 +85,7 @@ const metrics = [
   { name: 'Bundle size (raw)', value: `${(rawBytes / 1024).toFixed(1)} KB`, budget: `< ${(BUDGETS.rawBytesMax / 1024).toFixed(0)} KB`, ok: rawBytes <= BUDGETS.rawBytesMax },
   { name: 'Bundle size (gzip)', value: `${(gzipBytes / 1024).toFixed(1)} KB`, budget: `< ${(BUDGETS.gzipBytesMax / 1024).toFixed(0)} KB`, ok: gzipBytes <= BUDGETS.gzipBytesMax },
   { name: 'V8 compile time (median)', value: `${compileMs.toFixed(2)} ms`, budget: `< ${BUDGETS.compileMsMax} ms`, ok: compileMs <= BUDGETS.compileMsMax },
-  { name: 'Bootstrap + UI mount', value: `${bootstrapMs.toFixed(2)} ms`, budget: `< ${BUDGETS.bootstrapMsMax} ms`, ok: bootstrapMs <= BUDGETS.bootstrapMsMax },
+  { name: 'Bootstrap + UI mount (median)', value: `${bootstrapMs.toFixed(2)} ms`, budget: `< ${BUDGETS.bootstrapMsMax} ms`, ok: bootstrapMs <= BUDGETS.bootstrapMsMax },
   { name: '2,000-entry export (TXT+VTT+JSON)', value: `${export2kMs.toFixed(2)} ms`, budget: `< ${BUDGETS.export2kMsMax} ms`, ok: export2kMs <= BUDGETS.export2kMsMax },
   { name: 'Heap delta (2,000 entries)', value: `${heapDeltaMb.toFixed(2)} MB`, budget: `< ${BUDGETS.heapDeltaMbMax} MB`, ok: heapDeltaMb <= BUDGETS.heapDeltaMbMax },
 ];
