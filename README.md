@@ -204,7 +204,7 @@ This script follows a strict **least-privilege** permission model enforced by au
 
 ## Development & CI Quality Gates
 
-The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **78+ regression tests**. Pull-request CI runs tests across Node 20 & 22, with separate policy and performance jobs:
+The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **78+ regression tests**. Pull-request CI runs tests across Node 22 & 24, with separate policy and performance jobs:
 
 Runtime bundle budgets: **100 KB raw / 30 KB gzip**.
 
