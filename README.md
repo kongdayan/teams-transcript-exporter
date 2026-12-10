@@ -1,6 +1,6 @@
 # Teams Transcript Exporter
 
-[![Version](https://img.shields.io/badge/version-2.2.0-5b5fc7?style=flat-square)](https://github.com/kongdayan/teams-transcript-exporter/releases)
+[![Version](https://img.shields.io/github/v/release/kongdayan/teams-transcript-exporter?style=flat-square&color=5b5fc7)](https://github.com/kongdayan/teams-transcript-exporter/releases)
 [![CI](https://github.com/kongdayan/teams-transcript-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/kongdayan/teams-transcript-exporter/actions/workflows/ci.yml)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-593870-670000?style=flat-square)](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%7C%20ZH%20%7C%20FR%20%7C%20DE%20%7C%20KO%20%7C%20JA-2b88d8?style=flat-square)](#internationalization)
@@ -27,9 +27,12 @@ All parsing and file generation run **100% locally in your browser**. Nothing is
 
 - **Microsoft Fluent 2 / Teams UI**: Translucent acrylic floating command bar that adapts to Light & Dark themes, with live determinate progress, semantic status feedback, and a one-click minimize pill so it never blocks video controls.
 - **Native-First, Verified DOM Fallback**: Prefers Teams' structured transcript payload for exact speakers and ISO 8601 timestamps; automatically falls back to virtual-list scrolling with stable entry IDs, total & contiguous-sequence verification, retry passes, and scroll restoration.
+- **Long-Meeting Recovery**: Gives native requests separate header and streaming inactivity budgets, retries transient failures up to three times, and preserves signed URLs and fuller cached transcripts. DOM collection continues while making progress, repairs small gaps first, and uses a 30-second stall timeout plus a size-based safety limit (up to 30 minutes).
+- **Native VTT and Pagination**: Reads JSON or WebVTT transcripts, follows up to 50 pages with HTTPS/host checks and loop protection, and caches the merged result for repeat exports.
+- **Background Awareness and Partial Recovery**: Pauses DOM scanning while the tab is hidden, excludes hidden time from default collection budgets, and requests a screen Wake Lock when supported. If completeness checks fail after collecting entries, an explicit **Export collected (incomplete)** button saves the available entries with a `-partial` filename and an incomplete warning. Cancellation, meeting changes, active search, and playing video never enable partial export.
 - **Three Export Formats**: Clean **TXT**, standard **WebVTT** (`.vtt` subtitles with escaped markup), and structured **JSON** with completeness metadata.
-- **6 Built-In Languages (`i18n`)**: Automatic detection + 1-click switcher for **English**, **简体中文**, **Français**, **Deutsch**, **한국어**, and **日本語**, including localized Teams duration and search-box recognition.
-- **Zero Dependencies & Audited CI**: Single readable `.user.js` file (< 60 KB, ~17 KB gzip), zero external `@require` scripts, automated PR checks for lint, i18n key parity, permission allowlists, compile/load latency, and memory footprint.
+- **6 Built-In Languages (`i18n`)**: Automatically detects the page or browser language for **English**, **简体中文**, **Français**, **Deutsch**, **한국어**, and **日本語**, including localized Teams duration and search-box recognition. No manual language dropdown is needed.
+- **Zero Dependencies & Audited CI**: Single readable `.user.js` file (budgets: 100 KB raw / 30 KB gzip), zero external `@require` scripts, automated PR checks for lint, i18n key parity, permission allowlists, compile/load latency, and memory footprint.
 
 ---
 
@@ -41,7 +44,8 @@ All parsing and file generation run **100% locally in your browser**. Nothing is
 2. Install from **[Greasy Fork](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter)**, or click the **[Direct GitHub Userscript](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js)** link.
 3. Open a Teams meeting recap or SharePoint Stream recording and switch to the **Transcript** tab.
 4. Clear transcript search (if active). For DOM collection, pause video playback and keep the tab in the foreground.
-5. Select `TXT`, `VTT`, or `JSON` and click **Export**.
+5. Select one or more formats (`TXT`, `VTT`, `JSON`) and click **Export**. All selected files are generated from one collection pass.
+6. Drag the six-dot handle to move the floating toolbar, or drag the collapsed pill. Your position and selected formats are saved locally.
 
 ### Option 2: Install via AI Assistant (Zero Manual Steps)
 
@@ -67,7 +71,7 @@ See [llms.txt](llms.txt) and [docs/ai-install.md](docs/ai-install.md) for machin
 
 ## Internationalization
 
-The toolbar automatically detects your Teams page language or browser locale (`Auto`) and lets you switch instantly via the language dropdown without translating the meeting transcript itself:
+The toolbar automatically detects your Teams page language, then browser language preferences, falling back to English for unsupported locales. There is no manual language dropdown; the meeting transcript itself is not translated:
 
 | Code | Language | Localized Metadata | Localized Duration & UI Selectors |
 | --- | --- | :---: | :---: |
@@ -89,10 +93,11 @@ The toolbar automatically detects your Teams page language or browser locale (`A
 
 ## How It Works
 
-1. **Early Network Observation (`@run-at document-start`)**: Passively inspects Teams' own transcript-related `fetch` and `XMLHttpRequest` JSON responses to capture structured transcript entries or temporary download URLs without making extra authentication calls.
-2. **Integrity Cross-Check**: Native entries are validated against the visible transcript list and expected total. Expired URLs or mismatched SPA routes automatically fall back to DOM collection.
-3. **Verified Virtual-List Collection**: Scrolls the virtualized transcript container in controlled steps, deduplicates by stable entry IDs (preserving repeated speech), checks both total count and contiguous `1..N` positions, performs a slower retry pass if gaps occur, and restores your original scroll position.
-4. **Honest Completeness Reporting**: If a page does not expose a total count, exports are explicitly marked `unverified` in both the status bar and filename.
+1. **Early Network Observation (`@run-at document-start`)**: Passively inspects Teams' own transcript-related `fetch` and `XMLHttpRequest` responses to capture JSON or WebVTT (`text/vtt`) entries and temporary download URLs. Paginated responses (`@odata.nextLink` and related fields) are automatically fetched and merged, with a 50-page cap, HTTPS/host checks, loop protection, and binary `/media` filtering.
+2. **Integrity Cross-Check and Recovery**: Native entries are validated against the visible transcript list and expected total, allowing one-second timestamp precision differences. Requests use separate header, streaming-idle, and non-streaming timeouts with up to three transient retries. Expired URLs or mismatched SPA routes fall back to DOM collection.
+3. **Verified Virtual-List Collection**: Scrolls the virtualized transcript container in controlled steps, deduplicates by stable entry IDs (preserving repeated speech), checks total count and contiguous `1..N` positions, prioritizes targeted gap repair, and restores your original scroll position. Collection uses a 30-second no-progress timeout and a size-based total limit of up to 30 minutes.
+4. **Background Protection**: DOM scanning pauses while the tab is hidden and resumes when visible; hidden time is excluded from default collection budgets. A Screen Wake Lock is requested when supported to help keep the screen awake during collection.
+5. **Honest Completeness Reporting**: If a page does not expose a total count, exports are explicitly marked `unverified` in the status bar and filename. If completeness checks fail after collecting entries, **Export collected (incomplete)** explicitly saves those entries with a `-partial` filename and incomplete metadata. Cancellation, meeting changes, active search, and playing video do not enable partial export.
 
 ---
 
@@ -102,7 +107,7 @@ This script follows a strict **least-privilege** permission model enforced by au
 
 | Permission / Scope | Purpose |
 | --- | --- |
-| `GM_getValue` / `GM_setValue` | Persist your preferred export format and UI language locally |
+| `GM_getValue` / `GM_setValue` | Persist selected export formats and floating toolbar position locally |
 | `unsafeWindow` | Observe existing in-page `fetch` / `XMLHttpRequest` transcript responses |
 | `@match` (Teams & SharePoint Stream/xplatplugins only) | Restrict execution strictly to Microsoft Teams and SharePoint replay surfaces |
 | Network / External Code | **None.** Zero `@require`, zero `@connect`, zero analytics, zero third-party requests |
@@ -124,8 +129,11 @@ npm run verify
 | Metadata Sync | `scripts/sync-userscript-metadata.mjs --check` | `.meta.js` exactly matches `.user.js` header |
 | Style & i18n Lint | `npm run lint` | Clean JS rules, LF endings, zero missing/extra i18n keys across 6 locales |
 | Permission & Privacy Audit | `npm run audit:permissions` | Strict `@grant` & `@match` allowlists, zero external URLs in body |
-| Unit & DOM Regression Tests | `npm test` | Core parsing, i18n, virtual-scroll completeness, Shadow DOM UI flows |
+| Unit & DOM Regression Tests | `npm test` (CI: `node --test --experimental-test-coverage`) | Core parsing, i18n, virtual-scroll completeness, Shadow DOM UI flows, release validation; CI coverage summary |
+| Dependency Security Audit | `npm audit --audit-level=high` (CI) | Block known high/critical dependency vulnerabilities, including development dependencies |
 | Performance & Memory Budget | `npm run bench` | Bundle size, V8 compile time, bootstrap time, 2,000-entry throughput & heap delta |
+
+Version tags (`v*.*.*`) trigger a separate release workflow: validate matching package/userscript/metadata versions and changelog, run `npm run verify`, then publish the userscript, metadata, and `SHA256SUMS.txt` with that version's changelog notes. Dependabot checks npm and GitHub Actions dependencies weekly.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines.
 

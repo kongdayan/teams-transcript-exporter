@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security and privacy reports
+    url: https://github.com/kongdayan/teams-transcript-exporter/blob/main/SECURITY.md
+    about: Follow the security policy to report vulnerabilities privately.
+  - name: Greasy Fork installation
+    url: https://greasyfork.org/en/scripts/593870-teams-transcript-exporter
+    about: Install the userscript or check its Greasy Fork listing.
+  - name: Documentation and troubleshooting
+    url: https://github.com/kongdayan/teams-transcript-exporter/blob/main/README.md
+    about: Read setup instructions, supported formats, and completeness guidance.

@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an improvement to Teams Transcript Exporter
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste meeting content, cookies, temporary transcript URLs, tenant names, or access tokens.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe the task you are trying to accomplish and the current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Explain how the feature would help and what users would see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any workarounds or other approaches you have tried.
+  - type: input
+    id: environment
+    attributes:
+      label: Relevant Teams surface, browser, and userscript manager
+      description: Include versions where relevant; omit tenant names and meeting identifiers.

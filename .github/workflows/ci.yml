@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -24,6 +28,8 @@ jobs:
         run: npm run lint
       - name: Userscript permission & privacy audit
         run: npm run audit:permissions
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
 
   test:
     name: Unit & DOM Regression Tests (Node ${{ matrix.node }})
@@ -39,7 +45,21 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Tests with coverage summary
+        run: |
+          set -o pipefail
+          node --test --experimental-test-coverage | tee "$RUNNER_TEMP/test-coverage.txt"
+      - name: Publish coverage summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/test-coverage.txt" ]; then
+            {
+              echo '### Test Coverage (Node ${{ matrix.node }})'
+              echo '```text'
+              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/test-coverage.txt"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   performance-and-footprint:
     name: Compile Time, Load Time & Memory Budget
