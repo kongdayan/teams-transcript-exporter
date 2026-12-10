@@ -14,10 +14,10 @@
     "verify": "npm run check && npm test && npm run bench"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "license": "MIT",
   "devDependencies": {
-    "jsdom": "^26.1.0"
+    "jsdom": "^31.0.1"
   }
 }
