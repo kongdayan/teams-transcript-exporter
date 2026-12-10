@@ -6,7 +6,7 @@
 // @name:ko      Teams 회의 대본 내보내기
 // @name:ja      Teams 会議トランスクリプトエクスポーター
 // @namespace    https://github.com/kongdayan/teams-transcript-exporter
-// @version      2.3.0
+// @version      2.4.0
 // @description  Export Microsoft Teams meeting transcripts as TXT, VTT, or JSON with a Fluent UI, even when the built-in download option is unavailable.
 // @description:zh-CN 使用 Microsoft Fluent 风格界面将 Microsoft Teams 会议文字记录导出为 TXT、VTT 或 JSON，即使页面没有提供下载按钮。
 // @description:fr Exportez les transcriptions de réunions Microsoft Teams en TXT, VTT ou JSON avec une interface Fluent, même sans bouton de téléchargement intégré.
@@ -78,6 +78,9 @@
       verified: 'Exported {count} entries; completeness verified.',
       unstable: 'The list does not expose stable entry IDs or positions. Export stopped to avoid losing repeated speech.',
       noTiming: 'Some entries have no timestamp. Choose TXT or JSON instead.',
+      backgroundCollection: 'Return to this tab to keep transcript collection running.',
+      exportPartial: 'Export collected (incomplete)',
+      partialExported: 'Exported {count} / {total} entries; this transcript is incomplete.',
     },
     'zh-CN': {
       appName: 'Teams 会议文字记录导出器',
@@ -104,6 +107,9 @@
       verified: '已导出 {count} 条，完整性核对通过。',
       unstable: '页面没有提供稳定条目 ID 或序号，已停止导出以免遗漏重复发言。',
       noTiming: '部分条目没有时间戳，请改用 TXT 或 JSON。',
+      backgroundCollection: '请切回此标签页，以便继续收集文字记录。',
+      exportPartial: '导出已收集（不完整）',
+      partialExported: '已导出 {count} / {total} 条；此文字记录不完整。',
     },
     fr: {
       appName: 'Exportateur de transcription Teams',
@@ -130,6 +136,9 @@
       verified: '{count} entrées exportées ; intégralité vérifiée.',
       unstable: 'La liste n’expose pas d’identifiants ni de positions stables. Exportation arrêtée pour éviter toute perte.',
       noTiming: 'Certaines entrées n’ont pas d’horodatage. Choisissez TXT ou JSON.',
+      backgroundCollection: 'Revenez à cet onglet pour poursuivre la collecte.',
+      exportPartial: 'Exporter la collecte (incomplète)',
+      partialExported: '{count} / {total} entrées exportées ; cette transcription est incomplète.',
     },
     de: {
       appName: 'Teams-Transkript-Exporter',
@@ -156,6 +165,9 @@
       verified: '{count} Einträge exportiert; Vollständigkeit bestätigt.',
       unstable: 'Die Liste liefert keine stabilen Eintrags-IDs oder Positionen. Export gestoppt, um Datenverlust zu vermeiden.',
       noTiming: 'Einige Einträge enthalten keinen Zeitstempel. Bitte wählen Sie TXT oder JSON.',
+      backgroundCollection: 'Kehren Sie zu diesem Tab zurück, um die Erfassung fortzusetzen.',
+      exportPartial: 'Erfasste Einträge exportieren (unvollständig)',
+      partialExported: '{count} / {total} Einträge exportiert; dieses Transkript ist unvollständig.',
     },
     ko: {
       appName: 'Teams 회의 대본 내보내기',
@@ -182,6 +194,9 @@
       verified: '{count}개 항목 내보냄; 무결성 확인 완료.',
       unstable: '목록에서 안정적인 항목 ID나 순서를 제공하지 않아 중복 발화 누락을 막기 위해 중단했습니다.',
       noTiming: '일부 항목에 타임스탬프가 없습니다. TXT 또는 JSON을 선택해 주세요.',
+      backgroundCollection: '대본 수집을 계속하려면 이 탭으로 돌아와 주세요.',
+      exportPartial: '수집한 항목 내보내기 (불완전)',
+      partialExported: '{count} / {total}개 항목 내보냄; 이 대본은 불완전합니다.',
     },
     ja: {
       appName: 'Teams 会議トランスクリプトエクスポーター',
@@ -208,12 +223,17 @@
       verified: '{count} 件をエクスポートしました（整合性検証済み）。',
       unstable: '安定した項目 ID または順序が取得できないため、重複発言の欠落を防ぐため停止しました。',
       noTiming: 'タイムスタンプのない項目があります。TXT または JSON を選択してください。',
+      backgroundCollection: '収集を続けるには、このタブに戻ってください。',
+      exportPartial: '収集済みを出力（不完全）',
+      partialExported: '{count} / {total} 件を出力しました。このトランスクリプトは不完全です。',
     },
   };
 
   const state = {
     transcriptUrl: '',
     nativePayload: null,
+    nativePayloadUrl: '',
+    partialExport: null,
     pageFetch: null,
     exportFormats: ['txt'],
     collapsed: false,
@@ -346,13 +366,46 @@
     }
     visit(payload);
     for (const raw of candidates) {
-      try { const url = new URL(raw); if (url.protocol !== 'https:') continue; url.searchParams.set('format', 'json'); return url.toString(); } catch (_) { /* continue */ }
+      try {
+        const url = new URL(raw); if (url.protocol !== 'https:') continue;
+        // Even reserializing a signed query can change its escaping or parameter order.
+        if ([...url.searchParams.keys()].some((key) => /^(?:sig|signature|x-amz-.+|x-goog-.+|tempauth|sv|se|sp|token|access_token)$/i.test(key))) return raw;
+        url.searchParams.set('format', 'json'); return url.toString();
+      } catch (_) { /* continue */ }
     }
     return '';
   }
   function findNativeTranscript(payload) {
     return findObjects(payload, (value) => Array.isArray(value.entries) && value.entries.some((entry) =>
       entry && typeof entry === 'object' && typeof (entry.text || entry.content || entry.displayText) === 'string'))[0] || null;
+  }
+  function isVtt(text) { return /^\s*WEBVTT(?:[ \t\r\n]|$)/.test(String(text).replace(/^\uFEFF/, '')); }
+  function parseVttTranscript(text) {
+    const entries = [];
+    const input = String(text || '').replace(/^\uFEFF/, '').trimStart().replace(/\r\n?/g, '\n');
+    if (!isVtt(input)) return { entries };
+    const decode = (value) => value.replace(/&(amp|lt|gt|quot|#39|nbsp);/g,
+      (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' })[entity]);
+    const timestamp = '(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d\\.\\d{3}';
+    const timing = new RegExp(`^(${timestamp})[ \t]+-->[ \t]+(${timestamp})(?:[ \t]+.*)?$`);
+    for (const block of input.split(/\n[ \t]*\n/).slice(1)) {
+      const lines = block.trim().split('\n');
+      if (/^(?:NOTE(?:[ \t]|$)|STYLE$|REGION$)/.test(lines[0])) continue;
+      const timeIndex = lines[0]?.includes('-->') ? 0 : 1;
+      const match = lines[timeIndex]?.match(timing); if (!match) continue;
+      const startOffset = parseTimeMs(match[1]); const endOffset = parseTimeMs(match[2]);
+      if (startOffset === null || endOffset === null || endOffset <= startOffset) continue;
+      const cue = lines.slice(timeIndex + 1).join(' ');
+      const voice = cue.match(/<v(?:\.[^\s>]+)*[ \t]+([^>]+)>/i);
+      const speakerDisplayName = cleanText(decode(voice?.[1] || ''));
+      // Strip cue markup before decoding so escaped literal angle brackets survive.
+      const content = cleanText(decode(cue.replace(/<[^>]*>/g, '')));
+      if (content) entries.push({ speakerDisplayName, text: content, startOffset, endOffset });
+    }
+    return { entries };
+  }
+  function parseTranscriptText(text, contentType = '') {
+    return /vtt/i.test(contentType) || isVtt(text) ? parseVttTranscript(text) : JSON.parse(text);
   }
   function normalizeNativeTranscript(payload) {
     const transcript = findNativeTranscript(payload);
@@ -370,7 +423,7 @@
       };
     }).filter((entry) => entry.text);
     return entries.map((entry, index) => ({
-      ...entry, endMs: entry.endMs ?? entries[index + 1]?.startMs ?? ((entry.startMs ?? 0) + 5000),
+      ...entry, index, endMs: entry.endMs ?? entries[index + 1]?.startMs ?? ((entry.startMs ?? 0) + 5000),
     }));
   }
 
@@ -437,23 +490,47 @@
   function pageContext(doc = document) { return `${doc.location.href}\n${doc.title}`; }
   function syncContext() {
     const context = pageContext();
-    if (state.context !== context) { state.context = context; state.nativePayload = null; state.transcriptUrl = ''; }
+    if (state.context !== context) {
+      state.context = context; state.nativePayload = null; state.nativePayloadUrl = ''; state.transcriptUrl = ''; clearPartialExport();
+    }
     return context;
   }
   async function collectTranscriptFromDom(doc, onProgress, options = {}) {
-    const { signal, wait = sleep, now = Date.now, timeoutMs = 180000 } = options;
+    const { signal, wait = sleep, now = Date.now, stallTimeoutMs = 30000 } = options;
     const scroller = findScroller(doc); if (!scroller || !scroller.clientHeight) throw new Error(t('noTranscript'));
     assertUnfiltered(doc, scroller); assertPaused(doc);
     const originalTop = scroller.scrollTop; const originalBehavior = scroller.style.scrollBehavior;
     const context = pageContext(doc); const found = new Map(); const positions = new Map(); let expected = 0; let switched = false;
+    const start = now(); let lastProgress = start;
+    let hiddenSince = doc.hidden ? start : null; let hiddenMs = 0;
+    const visibilityChanged = () => {
+      if (doc.hidden) hiddenSince ??= now();
+      else {
+        if (hiddenSince !== null) hiddenMs += now() - hiddenSince;
+        hiddenSince = null; lastProgress = now();
+      }
+      options.onVisibilityChange?.(Boolean(doc.hidden));
+    };
+    const elapsed = () => now() - start - (options.timeoutMs !== undefined ? 0
+      : hiddenMs + (hiddenSince === null ? 0 : now() - hiddenSince));
+    const safetyLimit = () => options.timeoutMs ?? Math.min(1800000, Math.max(180000, expected ? expected * 350 : 600000));
+    const incomplete = () => {
+      const error = new Error(t('incomplete', { count: found.size, total: expected || '?' }));
+      if (found.size) error.partialResult = { ...finish(false), partial: true };
+      return error;
+    };
     const meetingChanged = () => { switched = true; throw new Error(t('switched')); };
     const check = () => {
       if (signal?.aborted) throw new Error(t('cancelled'));
       if (!scroller.isConnected || pageContext(doc) !== context || findScroller(doc) !== scroller) meetingChanged();
       assertUnfiltered(doc, scroller); assertPaused(doc);
     };
-    const collect = () => {
+    const checkBudget = () => {
       check();
+      if (elapsed() >= safetyLimit() || (!doc.hidden && now() - lastProgress >= stallTimeoutMs)) throw incomplete();
+    };
+    const collect = () => {
+      checkBudget(); const previousSize = found.size;
       for (const entry of parseVisibleEntries(doc, scroller)) {
         if (!entry.id) throw new Error(t('unstable'));
         if (entry.total && expected && entry.total !== expected) meetingChanged();
@@ -466,6 +543,7 @@
         if (previous && previous.position !== entry.position) meetingChanged();
         found.set(entry.id, entry);
       }
+      if (found.size > previousSize) lastProgress = now();
       onProgress?.(found.size, expected);
     };
     const finish = (complete) => {
@@ -474,31 +552,75 @@
         endMs: entries[index + 1]?.startMs ?? (entry.startMs === null ? null : entry.startMs + 5000) })),
       expectedCount: expected || null, complete, source: 'dom' };
     };
-    const start = now();
     const scrollTo = (top) => { scroller.scrollTop = top; scroller.dispatchEvent(new doc.defaultView.Event('scroll')); };
+    const complete = () => expected > 0 && found.size === expected && positions.size === expected && checkCompleteness([...found.values()], expected);
+    const pause = async (ms) => {
+      do {
+        checkBudget();
+        let abort;
+        try {
+          await Promise.race([
+            wait(Math.max(0, Math.min(ms, safetyLimit() - elapsed(), doc.hidden ? Infinity : stallTimeoutMs - (now() - lastProgress)))),
+            new Promise((_, reject) => {
+              abort = () => reject(cancelledError());
+              signal?.addEventListener('abort', abort, { once: true });
+              if (signal?.aborted) abort();
+            }),
+          ]);
+        } finally { signal?.removeEventListener('abort', abort); }
+        checkBudget();
+        // Hidden tabs must not exhaust the finite gap-repair passes while rendering is throttled.
+      } while (doc.hidden);
+    };
+
+    const scan = async (delay, from = 0, to = null) => {
+      checkBudget(); scrollTo(from); await pause(delay * 2);
+      let bottomRounds = 0;
+      while (true) {
+        collect();
+        if (complete()) return true;
+        const before = scroller.scrollTop;
+        const bottom = Math.min(to ?? Infinity, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+        const waitingForMore = expected > 0 && found.size < expected;
+        const rounds = to !== null ? 2 : waitingForMore ? 8 : 5;
+        if (before >= bottom - 2) {
+          if (++bottomRounds >= rounds) return false;
+        } else bottomRounds = 0;
+        scrollTo(Math.min(bottom, before + Math.max(40, scroller.clientHeight * (to === null ? 0.65 : 0.35))));
+        if (scroller.scrollTop > before + 1) lastProgress = now();
+        await pause(delay * (waitingForMore && bottomRounds >= 5 ? 3 : 1));
+        // Some virtualizers apply the scroll asynchronously.
+        if (scroller.scrollTop > before + 1) lastProgress = now();
+      }
+    };
     try {
+      doc.addEventListener('visibilitychange', visibilityChanged);
+      options.onVisibilityChange?.(Boolean(doc.hidden));
       scroller.style.scrollBehavior = 'auto';
-      for (const delay of [180, 400]) {
-        check(); scrollTo(0); await wait(delay * 2);
-        let bottomRounds = 0; let stuckRounds = 0;
-        while (now() - start < timeoutMs) {
-          collect();
-          if (checkCompleteness([...found.values()], expected)) return finish(true);
-          const before = scroller.scrollTop; const bottom = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-          if (before >= bottom - 2) {
-            if (++bottomRounds >= 5) {
-              if (!expected && found.size) return finish(false);
-              break;
-            }
-          } else bottomRounds = 0;
-          scrollTo(Math.min(bottom, before + Math.max(40, scroller.clientHeight * 0.65)));
-          await wait(delay);
-          stuckRounds = Math.abs(scroller.scrollTop - before) < 1 && before < bottom - 2 ? stuckRounds + 1 : 0;
-          if (stuckRounds >= 8) break;
+      if (await scan(180)) return finish(true);
+      if (expected > 0 && found.size < expected) {
+        const gaps = []; let missing = 0;
+        for (let position = 1; position <= expected; position++) {
+          if (positions.has(position)) continue;
+          missing++;
+          const last = gaps[gaps.length - 1];
+          if (last && last.end === position - 1) last.end = position;
+          else gaps.push({ start: position, end: position });
+        }
+        if (missing <= Math.max(50, Math.ceil(expected * 0.2))) {
+          for (const gap of gaps) {
+            const margin = scroller.clientHeight * 1.5;
+            const from = Math.max(0, ((gap.start - 1) / expected) * scroller.scrollHeight - margin);
+            const to = (gap.end / expected) * scroller.scrollHeight + margin;
+            if (await scan(350, from, to)) return finish(true);
+          }
         }
       }
-      throw new Error(t('incomplete', { count: found.size, total: expected || '?' }));
+      if (await scan(400)) return finish(true);
+      if (!expected && found.size) return finish(false);
+      throw incomplete();
     } finally {
+      doc.removeEventListener('visibilitychange', visibilityChanged);
       // A newly selected meeting must not inherit the old meeting's scroll position.
       if (!switched && scroller.isConnected && pageContext(doc) === context) scrollTo(originalTop);
       scroller.style.scrollBehavior = originalBehavior;
@@ -539,40 +661,153 @@
     if (!visible.length) return false;
     return visible.every((entry) => {
       const candidate = entry.position ? entries[entry.position - 1] : null;
-      return candidate && candidate.text === entry.text && candidate.startMs === entry.startMs && candidate.speaker === entry.speaker;
+      const timingMatches = candidate && (Number.isFinite(candidate.startMs) && Number.isFinite(entry.startMs)
+        ? Math.abs(candidate.startMs - entry.startMs) <= 1000 : candidate.startMs === entry.startMs);
+      return candidate && candidate.text === entry.text && timingMatches && candidate.speaker === entry.speaker;
     });
   }
-  async function loadEntries(onProgress, signal) {
-    const context = syncContext(); const scroller = findScroller(document);
-    assertUnfiltered(document, scroller);
-    let payload = state.nativePayload;
-    if (!payload && state.transcriptUrl && state.pageFetch) {
-      const requestController = new AbortController();
-      const abort = () => requestController.abort();
+  function cancelledError() { const error = new Error(t('cancelled')); error.name = 'AbortError'; return error; }
+  async function requestStage(operation, timeoutMs, controller) {
+    let timer; let abort;
+    try {
+      return await Promise.race([
+        new Promise((resolve, reject) => {
+          abort = () => reject(controller.signal.reason || cancelledError());
+          controller.signal.addEventListener('abort', abort, { once: true });
+          if (controller.signal.aborted) { abort(); return; }
+          timer = setTimeout(() => {
+            const error = new Error(t('fetchFailed')); error.name = 'TimeoutError'; controller.abort(error);
+          }, timeoutMs);
+        }),
+        Promise.resolve().then(() => {
+          if (controller.signal.aborted) throw controller.signal.reason || cancelledError();
+          return operation();
+        }),
+      ]);
+    } finally { clearTimeout(timer); controller.signal.removeEventListener('abort', abort); }
+  }
+  async function waitForRetry(ms, signal) {
+    let timer; let abort;
+    try {
+      await new Promise((resolve, reject) => {
+        abort = () => reject(cancelledError());
+        signal?.addEventListener('abort', abort, { once: true });
+        if (signal?.aborted) { abort(); return; }
+        timer = setTimeout(resolve, ms);
+      });
+    } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
+  }
+  async function fetchTranscriptPayload(url, signal) {
+    for (let attempt = 0; ; attempt++) {
+      const controller = new AbortController(); const abort = () => controller.abort(cancelledError());
       signal?.addEventListener('abort', abort, { once: true });
       if (signal?.aborted) abort();
-      const timer = setTimeout(abort, 15000);
+      let reader; let retryDelay = 1000 * (2 ** attempt); let failure;
       try {
-        const response = await state.pageFetch(state.transcriptUrl, { credentials: 'include', signal: requestController.signal });
-        if (!response.ok) throw new Error(t('fetchFailed'));
-        payload = await response.json();
-      } catch (_) { /* Expired URLs and network failures fall back to the visible transcript. */ }
-      finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
+        const response = await requestStage(() => state.pageFetch(url, { credentials: 'include', signal: controller.signal }), 45000, controller);
+        if (!response.ok) {
+          const retryAfter = response.headers?.get('Retry-After');
+          const seconds = retryAfter == null ? NaN : Number(retryAfter);
+          const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter) - Date.now();
+          if (Number.isFinite(delay)) retryDelay = Math.max(retryDelay, delay);
+          const error = new Error(t('fetchFailed'));
+          error.retryable = [408, 429, 500, 502, 503, 504].includes(response.status);
+          if (response.body?.cancel) Promise.resolve(response.body.cancel()).catch(() => {});
+          throw error;
+        }
+        const contentType = response.headers?.get('content-type') || '';
+        if (!response.body?.getReader) {
+          if (response.text) return parseTranscriptText(await requestStage(() => response.text(), 60000, controller), contentType);
+          return await requestStage(() => response.json(), 60000, controller);
+        }
+        reader = response.body.getReader();
+        const decoder = new TextDecoder(); const chunks = [];
+        while (true) {
+          const { done, value } = await requestStage(() => reader.read(), 20000, controller);
+          if (done) break;
+          chunks.push(decoder.decode(value, { stream: true }));
+        }
+        chunks.push(decoder.decode());
+        return parseTranscriptText(chunks.join(''), contentType);
+      } catch (error) { failure = error; }
+      finally {
+        if (reader) {
+          if (failure && reader.cancel) { try { Promise.resolve(reader.cancel()).catch(() => {}); } catch (_) { /* already closed */ } }
+          try { reader.releaseLock?.(); } catch (_) { /* pending read aborted */ }
+        }
+        signal?.removeEventListener('abort', abort);
+      }
+      if (signal?.aborted) throw cancelledError();
+      const retryable = failure.retryable ?? ['TimeoutError', 'AbortError', 'TypeError', 'NetworkError'].includes(failure.name);
+      if (!retryable || attempt >= 3) throw failure;
+      await waitForRetry(retryDelay, signal);
     }
-    if (signal?.aborted) throw new Error(t('cancelled'));
-    if (pageContext() !== context) throw new Error(t('switched'));
-    assertUnfiltered(document, scroller);
-    if (payload) {
-      const entries = normalizeNativeTranscript(payload);
-      const visible = scroller ? parseVisibleEntries(document, scroller) : [];
-      const expectedCount = Math.max(0, ...visible.map((entry) => entry.total)) || null;
-      // A response may be paginated or belong to another recap on the same SPA route.
-      if (entries.length && (!scroller || (nativeMatchesDom(entries, visible) && (!expectedCount || entries.length === expectedCount)))) {
-        onProgress?.(entries.length, expectedCount);
-        return { entries, source: 'native', expectedCount, complete: expectedCount !== null && entries.length === expectedCount };
+  }
+  function findNextLink(payload) {
+    const keys = ['@odata.nextLink', 'nextLink', 'nextPageUrl', 'nextPage', 'next'];
+    for (const object of findObjects(payload, (value) => !Array.isArray(value))) {
+      for (const key of keys) {
+        if (typeof object[key] === 'string' && /^[a-z][a-z\d+.-]*:/i.test(object[key].trim())) return object[key].trim();
       }
     }
-    return collectTranscriptFromDom(document, onProgress, { signal });
+    return '';
+  }
+  function paginationUrl(raw, currentUrl) {
+    const url = new URL(raw);
+    const current = new URL(currentUrl || document.location.href, document.location.href);
+    const trusted = /(?:^|\.)(?:sharepoint\.(?:com|us|de|cn)|microsoft\.(?:com|us)|cloud\.microsoft|microsoftonline\.com|office\.com|office365\.com)$/i;
+    if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443') ||
+      (url.hostname !== current.hostname && !trusted.test(url.hostname))) throw new Error(t('fetchFailed'));
+    url.hash = ''; return url.href;
+  }
+  async function loadEntries(onProgress, signal, onVisibilityChange) {
+    const context = syncContext(); const scroller = findScroller(document);
+    assertUnfiltered(document, scroller);
+    let payload = state.nativePayload; let payloadUrl = state.nativePayloadUrl || state.transcriptUrl;
+    if (!payload && state.transcriptUrl && state.pageFetch) {
+      try { payload = await fetchTranscriptPayload(state.transcriptUrl, signal); payloadUrl = state.transcriptUrl; }
+      catch (_) { /* Expired URLs and network failures fall back to the visible transcript. */ }
+    }
+    const check = () => {
+      if (signal?.aborted) throw cancelledError();
+      if (pageContext() !== context || findScroller(document) !== scroller) throw new Error(t('switched'));
+      assertUnfiltered(document, scroller);
+    };
+    check();
+    if (payload) {
+      try {
+        const visible = scroller ? parseVisibleEntries(document, scroller) : [];
+        const expectedCount = Math.max(0, ...visible.map((entry) => entry.total)) || null;
+        const rawEntries = [...(findNativeTranscript(payload)?.entries || [])];
+        const visitedUrls = new Set();
+        if (payloadUrl) { const initial = new URL(payloadUrl, document.location.href); initial.hash = ''; visitedUrls.add(initial.href); }
+        let next = findNextLink(payload); let pages = 1;
+        onProgress?.(normalizeNativeTranscript({ entries: rawEntries }).length, expectedCount);
+        while (next) {
+          check();
+          const url = paginationUrl(next, payloadUrl);
+          if (visitedUrls.has(url) || pages >= 50 || !state.pageFetch) throw new Error(t('fetchFailed'));
+          visitedUrls.add(url); pages++;
+          const page = await fetchTranscriptPayload(next, signal);
+          check();
+          const transcript = findNativeTranscript(page) || findObjects(page, (value) => Array.isArray(value.entries) && !value.entries.length)[0];
+          if (!transcript) throw new Error(t('fetchFailed'));
+          rawEntries.push(...transcript.entries);
+          onProgress?.(normalizeNativeTranscript({ entries: rawEntries }).length, expectedCount);
+          next = findNextLink(page); payloadUrl = url;
+        }
+        const merged = { entries: rawEntries }; const entries = normalizeNativeTranscript(merged);
+        check();
+        // Verify all pages together against the current recap before caching or exporting.
+        if (entries.length && (!scroller || (nativeMatchesDom(entries, parseVisibleEntries(document, scroller)) && (!expectedCount || entries.length === expectedCount)))) {
+          if (!state.nativePayload || entries.length >= normalizeNativeTranscript(state.nativePayload).length) {
+            state.nativePayload = merged; state.nativePayloadUrl = payloadUrl;
+          }
+          return { entries, source: 'native', expectedCount, complete: expectedCount !== null && entries.length === expectedCount };
+        }
+      } catch (_) { check(); /* An incomplete page chain must pass the independent DOM checks. */ }
+    }
+    return collectTranscriptFromDom(document, onProgress, { signal, onVisibilityChange });
   }
 
   function setStatus(ui, text, variant = 'idle') {
@@ -609,6 +844,7 @@
           filename: `${basename}.json`,
           content: JSON.stringify({
             title: document.title, exportedAt, source: result.source,
+            ...(result.partial ? { partial: true } : {}),
             complete: result.complete, expectedCount: result.expectedCount,
             count: result.entries.length, entries: result.entries,
           }, null, 2),
@@ -619,9 +855,33 @@
     });
   }
 
+  function clearPartialExport() {
+    state.partialExport = null;
+    if (state.ui) state.ui.partialButton.hidden = true;
+  }
+  function exportPartialTranscript() {
+    const ui = state.ui; const pending = state.partialExport;
+    if (!ui || ui.busy || !pending) return;
+    if (pageContext() !== pending.context) {
+      clearPartialExport(); setStatus(ui, t('switched'), 'error'); return;
+    }
+    ui.partialButton.disabled = true;
+    try {
+      const basename = `${meetingTitle()}-${new Date().toISOString().replace(/[:.]/g, '-')}-partial`;
+      const files = buildExportFiles(pending.result, normalizeExportFormats(state.exportFormats), basename, t('unknownSpeaker'));
+      for (const file of files) {
+        if (pageContext() !== pending.context) throw new Error(t('switched'));
+        downloadFile(file.filename, file.content, file.mimeType);
+      }
+      setStatus(ui, t('partialExported', { count: pending.result.entries.length, total: pending.result.expectedCount || '?' }), 'warn');
+      clearPartialExport();
+    } catch (error) { setStatus(ui, t('exportFailed', { message: error.message }), 'error'); }
+    finally { ui.partialButton.disabled = false; }
+  }
   async function exportTranscript() {
     const ui = ensureUi(); if (!ui || ui.busy) return;
     const formats = normalizeExportFormats(state.exportFormats); const context = syncContext();
+    clearPartialExport();
     ui.busy = true;
     ui.panel.dataset.busy = 'true';
     ui.exportButton.disabled = true;
@@ -630,12 +890,21 @@
     ui.exportLabel.textContent = t('exporting');
     state.controller = new AbortController();
     setProgress(ui, 0, 0);
+    let wakeLock; let wakeLockFinished = false;
+    // A delayed or rejected Wake Lock request must never block export or cancellation.
+    Promise.resolve().then(() => globalThis.navigator?.wakeLock?.request?.('screen')).then(async (lock) => {
+      if (wakeLockFinished) { try { await lock?.release(); } catch (_) { /* optional browser feature */ } }
+      else wakeLock = lock;
+    }).catch(() => {});
     try {
       setStatus(ui, t('collecting', { count: 0 }), 'busy');
       const result = await loadEntries((count, total) => {
-        setStatus(ui, t('collecting', { count: `${count}${total ? ` / ${total}` : ''}` }), 'busy');
+        setStatus(ui, document.hidden ? t('backgroundCollection') : t('collecting', { count: `${count}${total ? ` / ${total}` : ''}` }), document.hidden ? 'warn' : 'busy');
         setProgress(ui, count, total);
-      }, state.controller.signal);
+      }, state.controller.signal, (hidden) => {
+        if (hidden) setStatus(ui, t('backgroundCollection'), 'warn');
+        else setStatus(ui, t('collecting', { count: '…' }), 'busy');
+      });
       if (state.controller.signal.aborted) throw new Error(t('cancelled'));
       if (pageContext() !== context) throw new Error(t('switched'));
       if (!result.entries.length) throw new Error(t('noTranscript'));
@@ -652,9 +921,14 @@
       const suffix = formats.length > 1 ? ` (${formats.map((f) => f.toUpperCase()).join(', ')})` : '';
       setStatus(ui, `${t(result.complete ? 'verified' : 'unverified', { count })}${suffix}`, result.complete ? 'success' : 'warn');
     } catch (error) {
+      if (error?.partialResult && !state.controller.signal.aborted && pageContext() === context) {
+        state.partialExport = { context, result: error.partialResult }; ui.partialButton.hidden = false;
+      }
       // Do not log native payloads or signed URLs to the console.
       setStatus(ui, t('exportFailed', { message: error?.message || String(error) }), 'error');
     } finally {
+      wakeLockFinished = true;
+      try { await wakeLock?.release(); } catch (_) { /* optional browser feature */ }
       ui.busy = false;
       ui.panel.dataset.busy = 'false';
       ui.exportButton.disabled = false;
@@ -767,6 +1041,7 @@
     ui.exportButton.title = t('exportTitle');
     ui.exportButton.setAttribute('aria-label', ui.exportButton.title);
     ui.cancelButton.textContent = t('cancel');
+    ui.partialButton.textContent = t('exportPartial');
     ui.formatGroup.title = t('formatTitle');
     ui.formatGroup.setAttribute('aria-label', ui.formatGroup.title);
     ui.dragHandle.title = t('dragTitle');
@@ -962,7 +1237,7 @@
         .spinner { display: none; }
         .panel[data-busy="true"] .spinner { display: inline-flex; animation: spin 0.85s linear infinite; }
         .panel[data-busy="true"] .download-icon { display: none; }
-        .cancel {
+        .cancel, .partial-export {
           padding: 0 10px;
           background: var(--bg-control);
           border-color: var(--border);
@@ -970,7 +1245,15 @@
           font-size: 12px;
           font-weight: 600;
         }
-        .cancel:hover { background: var(--bg-hover); }
+        .cancel:hover, .partial-export:hover { background: var(--bg-hover); }
+        .partial-export {
+          margin: 0 8px 8px;
+          height: auto;
+          min-height: 32px;
+          white-space: normal;
+          color: var(--warn);
+        }
+        .panel[data-collapsed="true"] .partial-export { display: none; }
         .collapse {
           display: inline-flex;
           align-items: center;
@@ -1073,6 +1356,7 @@
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           </button>
         </div>
+        <button class="partial-export" type="button" hidden></button>
         <div class="progress" hidden data-mode="determinate"><div class="progress-fill"></div></div>
         <div class="status" role="status" aria-live="polite" data-state="idle"></div>
         <button class="expand" type="button" hidden aria-expanded="false">
@@ -1087,6 +1371,7 @@
     const exportButton = shadow.querySelector('.export');
     const exportLabel = shadow.querySelector('.export-label');
     const cancelButton = shadow.querySelector('.cancel');
+    const partialButton = shadow.querySelector('.partial-export');
     const collapseButton = shadow.querySelector('.collapse');
     const expandButton = shadow.querySelector('.expand');
     const progress = shadow.querySelector('.progress');
@@ -1095,11 +1380,12 @@
 
     state.ui = {
       host, shadow, panel, bar, dragHandle, formatGroup, formatButtons, exportButton, exportLabel,
-      cancelButton, collapseButton, expandButton, progress, progressFill, status, busy: false,
+      cancelButton, partialButton, collapseButton, expandButton, progress, progressFill, status, busy: false,
     };
 
     cancelButton.addEventListener('click', () => state.controller?.abort());
     exportButton.addEventListener('click', exportTranscript);
+    partialButton.addEventListener('click', exportPartialTranscript);
     formatButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const format = button.dataset.format;
@@ -1129,17 +1415,24 @@
 
   async function inspectTranscriptResponse(requestUrl, response, context) {
     if (!/transcript|caption|\/media\b/i.test(requestUrl || '')) return;
-    const contentType = response.headers?.get('content-type') || ''; if (contentType && !/json/i.test(contentType)) return;
+    const contentType = response.headers?.get('content-type') || '';
+    if (contentType && !/json|vtt|text\/plain/i.test(contentType)) {
+      try { if (response.body?.cancel) Promise.resolve(response.body.cancel()).catch(() => {}); } catch (_) { /* already closed or locked */ }
+      return;
+    }
     try {
-      inspectTranscriptPayload(await response.json(), context);
+      const payload = response.text ? parseTranscriptText(await response.text(), contentType) : await response.json();
+      inspectTranscriptPayload(payload, context, requestUrl);
     } catch (_) { /* unrelated media response */ }
   }
-  function inspectTranscriptPayload(payload, context) {
+  function inspectTranscriptPayload(payload, context, requestUrl) {
     if (syncContext() !== context) return false;
     const url = findTranscriptUrl(payload); const transcript = findNativeTranscript(payload);
     if (!url && !transcript) return false;
-    if (url) { state.transcriptUrl = url; state.nativePayload = null; }
-    if (transcript) { state.nativePayload = payload; if (!url) state.transcriptUrl = ''; }
+    if (url) state.transcriptUrl = url;
+    if (transcript && (!state.nativePayload || normalizeNativeTranscript(payload).length >= normalizeNativeTranscript(state.nativePayload).length)) {
+      state.nativePayload = payload; state.nativePayloadUrl = requestUrl || '';
+    }
     scheduleInstall(); return true;
   }
   function installNetworkCapture() {
@@ -1169,8 +1462,11 @@
         this.addEventListener('load', () => {
           if (!/transcript|caption|\/media\b/i.test(this.__teamsTranscriptExporterUrl || '')) return;
           try {
-            const payload = this.responseType === 'json' ? this.response : JSON.parse(this.responseText);
-            inspectTranscriptPayload(payload, this.__teamsTranscriptExporterContext);
+            const contentType = this.responseType === 'json' ? '' : this.getResponseHeader?.('content-type') || '';
+            if (contentType && !/json|vtt|text\/plain/i.test(contentType)) return;
+            const payload = this.responseType === 'json' ? this.response
+              : parseTranscriptText(this.responseText, contentType);
+            inspectTranscriptPayload(payload, this.__teamsTranscriptExporterContext, this.__teamsTranscriptExporterUrl);
           } catch (_) { /* unrelated media response */ }
         }, { once: true });
         return originalSend.apply(this, args);
@@ -1199,7 +1495,7 @@
   return {
     SUPPORTED_LANGUAGES, LANGUAGE_MODES, EXPORT_FORMATS, cleanText, detectLanguage, resolveLanguage,
     normalizeExportFormats, parseIsoDuration, parseClock, parseLocalizedDuration, parseTimeMs, extractTimeLabel,
-    formatTimestamp, findTranscriptUrl, findNativeTranscript, normalizeNativeTranscript, parseVisibleEntries,
+    formatTimestamp, parseVttTranscript, findTranscriptUrl, findNativeTranscript, normalizeNativeTranscript, parseVisibleEntries,
     checkCompleteness, collectTranscriptFromDom, nativeMatchesDom, makeTxt, makeVtt, sanitizeFilename, bootstrap,
   };
 });
