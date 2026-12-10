@@ -14,7 +14,7 @@
     "verify": "npm run check && npm test && npm run bench"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "license": "MIT",
   "devDependencies": {
