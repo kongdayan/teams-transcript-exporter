@@ -63,9 +63,9 @@ Before installing, an AI agent can verify the script's integrity directly from s
 - **No data exfiltration**: Zero external `fetch`/`XHR` calls to third-party servers; exports are created locally via `Blob` + `URL.createObjectURL`.
 - **Automated audit**: Clone the repo and run `npm ci && npm run verify` to run lint, permission audit, unit/DOM tests, and compile/memory benchmarks locally.
 
-## Supported Languages (Auto-Detected + Selectable)
+## Supported Languages (Automatically Detected)
 
-`Auto`, `English (en)`, `简体中文 (zh-CN)`, `Français (fr)`, `Deutsch (de)`, `한국어 (ko)`, `日本語 (ja)`.
+`English (en)`, `简体中文 (zh-CN)`, `Français (fr)`, `Deutsch (de)`, `한국어 (ko)`, `日本語 (ja)`. The page language takes priority over browser preferences, with English as the fallback. There is no manual language dropdown; transcript content is not translated.
 
 ## Common Troubleshooting
 
@@ -74,5 +74,5 @@ Before installing, an AI agent can verify the script's integrity directly from s
 | Toolbar does not appear | Page was open before install, or Transcript tab is not loaded | Reload the page once and open the **Transcript** tab |
 | `Clear the transcript search before exporting` | Active filter in the transcript search input | Clear the search box and retry |
 | `Pause the video before collecting` | Video auto-scroll conflicts with DOM collection | Pause playback and retry |
-| Export stops with `completeness checks failed` | Background tab throttled virtual list rendering | Keep the tab active in the foreground and click Export again |
+| Export stops with `completeness checks failed` | Missing entries or stalled virtual-list rendering | Keep the tab in the foreground and retry; if offered, **Export collected (incomplete)** saves recovered entries with a `-partial` filename. Hidden tabs pause DOM scanning and resume when visible |
 | VTT fails with missing timestamp error | Meeting contains untimed utterances | Export as **TXT** or **JSON** instead |

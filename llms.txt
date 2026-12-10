@@ -32,4 +32,4 @@ When a user asks an AI agent to install this project:
 - Runtime dependencies: None (zero `@require`, zero `@resource`, zero `@connect`)
 - Granted permissions: `GM_getValue`, `GM_setValue`, `unsafeWindow`
 - Allowed domains: `teams.microsoft.com`, `teams.cloud.microsoft`, `*.teams.microsoft.com`, `*.teams.microsoft.us`, `*.sharepoint.{com,us,de,cn}/*/stream.aspx*`, `*.sharepoint.{com,us,de,cn}/*/xplatplugins.aspx*`
-- External network requests initiated by the script: None (only passively observes Teams' own transcript responses and generates local Blob downloads)
+- Network behavior: Observes Teams' transcript responses and can fetch transcript URLs and pagination through the page's existing Microsoft access. No uploads, analytics, or third-party requests; files are generated locally as Blob downloads.
