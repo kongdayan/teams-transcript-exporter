@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.0 - 2026-12-10
+
+- Recover long-meeting native requests with separate timeouts: 45 seconds to first byte (TTFB), 20 seconds of streaming inactivity, and 60 seconds for non-streaming responses. Retry transient failures up to three times with exponential backoff and `Retry-After` support; preserve signed URLs and fuller cached transcripts, and allow one-second timestamp precision differences between native and DOM entries.
+- Parse native WebVTT (`text/vtt`) and automatically merge paginated transcript responses (`@odata.nextLink` and related fields), with a 50-page cap, loop detection, HTTPS/host safety checks, and filtering of `/media` binary streams.
+- Use a 30-second no-progress timeout and an entry-count-based total limit (up to 30 minutes) for DOM virtual scrolling, prioritizing targeted gap repair. Pause collection while the tab is hidden, exclude hidden time from default budgets, and request a Screen Wake Lock where supported.
+- Offer an explicit incomplete export when collection fails completeness checks after recovering entries, with `-partial` filenames and completeness metadata. Cancellation, meeting changes, active search, and playing video do not enable partial export.
+- Add a tag-triggered GitHub Release workflow with version/changelog validation, full verification, SHA-256 checksums, and userscript/metadata assets. Add CI concurrency cancellation, test coverage summaries, dependency security auditing, weekly Dependabot updates, and structured issue/PR templates.
+- Correct English and Chinese documentation and all six Greasy Fork descriptions for automatic language detection, multi-format selection, toolbar dragging, and transcript recovery behavior.
+
 ## 2.3.0 - 2026-12-08
 
 - Auto-detect the interface language from the page and browser/system locale (`document.documentElement.lang`, `navigator.languages`, `navigator.language`) and remove the manual language dropdown for a more compact toolbar.
