@@ -2,6 +2,9 @@
 
 ## 2.5.1 - 2026-12-14
 
+- Prepare and verify the loaded Stream transcript in memory, without scrolling or extra requests. A ready count appears on the toolbar. JSON reports the new source as `memory`.
+- Offer manual scrolling on recognized Stream panels when needed. Retain the legacy fallback for timestamped ARIA lists with stable positions.
+- Cancel remaining files on meeting changes or cancellation, keep meeting events out of VTT, and write JSON as UTF-8 without a BOM.
 - Separate local formatting of an open transcript from Stream file downloads. When the native transcript command is disabled or missing on a recognized panel, skip file and pagination requests. Recheck the panel before saving.
 
 ## 2.5.0 - 2026-12-14

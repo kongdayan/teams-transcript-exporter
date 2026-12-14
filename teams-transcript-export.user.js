@@ -468,6 +468,18 @@
     while (current && current !== doc.body) { if (isScrollable(current)) return current; current = current.parentElement; }
     current = doc.querySelector('[data-transcript-entry-id], [data-transcript-copy-field="text"]')?.parentElement;
     while (current && current !== doc.body) { if (isScrollable(current)) return current; current = current.parentElement; }
+    // Older panels expose only ARIA positions and a timestamp on the group.
+    // A generic group/listitem pair also occurs in unrelated chat and people lists.
+    for (const row of doc.querySelectorAll('[role="group"] [role="listitem"][aria-posinset]')) {
+      if (!positiveInteger(row.getAttribute('aria-posinset'))) continue;
+      const group = row.closest('[role="group"]');
+      const time = group.querySelector('time');
+      const label = extractTimeLabel(group.getAttribute('aria-label')) ||
+        extractTimeLabel(time?.getAttribute('datetime') || time?.textContent);
+      if (parseTimeMs(label) === null) continue;
+      current = group.parentElement;
+      while (current && current !== doc.body) { if (isScrollable(current)) return current; current = current.parentElement; }
+    }
     return null;
   }
   function pickSpeaker(group, entryElement, label, timeLabel) {
