@@ -1,33 +1,28 @@
-## Résumé
+## Teams Meeting Exporter
 
-Exportez les transcriptions Teams autorisées en TXT, VTT ou JSON. Préparation sans défilement sur Stream.
+**Téléchargez la transcription sans faire défiler la page.** Sur les pages SharePoint Stream compatibles, la préparation se fait pendant la lecture.
 
-- **Interface Fluent 2 / Teams** : Barre acrylique translucide, adaptation automatique au thème clair/sombre, barre de progression en direct et mode pastille réduite en un clic.
-- **6 langues intégrées** : Détection automatique de la langue de la page ou du navigateur (**English, 简体中文, Français, Deutsch, 한국어, 日本語**), sans sélecteur manuel.
-- **100 % local et confidentiel** : Tout le traitement s'effectue dans votre navigateur. Aucune donnée de réunion n'est envoyée à un serveur tiers.
+1. Installez [Tampermonkey](https://www.tampermonkey.net/), cliquez sur **Installer ce script** en haut de cette page et confirmez dans Tampermonkey.
+2. Actualisez le récapitulatif Teams ou l’enregistrement Stream et ouvrez la transcription.
+3. Dès que **Prêt** apparaît, choisissez **TXT** pour les notes, **VTT** pour les sous-titres ou **JSON** pour les données. Cliquez sur **Exporter**. Vous pouvez choisir plusieurs formats.
 
-## Utilisation
+Si **Prêt** n’apparaît pas, essayez **Exporter**. Si **Collecter par défilement** est proposé, mettez la vidéo en pause et gardez l’onglet au premier plan.
 
-1. Ouvrez un récapitulatif de réunion Teams ou un enregistrement SharePoint Stream et affichez l'onglet **Transcription**.
-2. Effacez le champ de recherche de la transcription. Pour la collecte DOM, mettez la vidéo en pause et gardez l'onglet au premier plan.
-3. Sélectionnez un ou plusieurs formats (`TXT`, `VTT`, `JSON`), puis cliquez sur **Exporter** pour générer tous les fichiers en une seule collecte. La progression s'affiche en direct et peut être annulée à tout moment.
-   Déplacez la barre avec la poignée à six points, ou faites glisser la pastille réduite. Les formats et la position sont enregistrés localement.
-4. Cliquez sur le bouton de réduction (`—`) pour replier la barre en icône flottante compacte.
+![Export TXT et VTT sans défilement](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
 
-## Intégralité et formats
+### À copier dans un assistant IA capable de piloter le navigateur
 
-- Dans les volets Stream compatibles, ouvrez la transcription pour la préparer en mémoire sans défilement. Les données sont revérifiées avant l’export. Si le téléchargement natif est indisponible, seul le volet visible est utilisé. Si nécessaire, mettez en pause et choisissez **Collecter par défilement**.
-- Prend en charge JSON et WebVTT (`text/vtt`) natifs et fusionne les pages automatiquement : contrôle HTTPS/hôte, détection des boucles et limite de 50 pages. Les requêtes longues utilisent des délais par étape et jusqu’à trois nouvelles tentatives en cas d’erreur temporaire.
-- La collecte DOM est suspendue dans les onglets masqués et reprend au premier plan, avec Screen Wake Lock si disponible. Si la vérification échoue après la collecte d’entrées, un export incomplet explicite avec suffixe `-partial` est proposé ; pas après une annulation, un changement de réunion, une recherche active ou une vidéo en lecture.
-- Si le total n'est pas fourni par la page, l'export est explicitement marqué `unverified`.
-- **TXT** et **JSON** conservent les événements de réunion ; **VTT** n'inclut que les prises de parole.
+```text
+Installe Teams Meeting Exporter dans mon profil de navigateur actuel.
+Si Tampermonkey manque, passe par https://www.tampermonkey.net/ pour ouvrir la boutique officielle
+du navigateur et lancer l’installation. Laisse-moi confirmer les autorisations.
+Ouvre https://greasyfork.org/fr/scripts/593870-teams-transcript-exporter
+Vérifie le n° 593870, l’auteur wild goose et le nom « Exportateur de transcription Teams ».
+Clique sur « Installer ce script » et termine dans Tampermonkey. Évite les doublons.
+Vérifie dans le tableau de bord qu’une seule copie est active et indique sa version.
+Arrête-toi en cas de restriction. N’ouvre aucune réunion et ne télécharge rien de la réunion.
+```
 
-## Installation IA et liens
+Les fichiers sont créés dans le navigateur. Ne conservez que les transcriptions autorisées. L’export audio et vidéo et l’analyse par IA sont prévus.
 
-- [Code source et versions GitHub](https://github.com/kongdayan/teams-transcript-exporter)
-- [Guide d'installation automatique par IA (`llms.txt`)](https://github.com/kongdayan/teams-transcript-exporter/blob/main/llms.txt)
-- [Signaler un problème](https://github.com/kongdayan/teams-transcript-exporter/issues)
-
-## Avertissement
-
-N'exportez que les contenus auxquels vous êtes autorisé à accéder et que vous avez le droit de conserver. Ne publiez jamais de transcriptions confidentielles, de cookies ou de liens signés dans un ticket public. Distribué **TEL QUEL** sous [licence MIT](https://github.com/kongdayan/teams-transcript-exporter/blob/main/LICENSE) par **wild goose** ; non affilié à Microsoft Corporation.
+[GitHub](https://github.com/kongdayan/teams-transcript-exporter) · MIT · wild goose · Projet indépendant, sans affiliation avec Microsoft.
