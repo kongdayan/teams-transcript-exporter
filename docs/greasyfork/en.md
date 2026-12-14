@@ -1,38 +1,30 @@
-## Summary
+## Teams Meeting Exporter
 
-Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Stream transcripts without scrolling.
+**Open the transcript and save it without scrolling.** On supported SharePoint Stream pages, you can keep watching while the toolbar prepares the transcript.
 
-![Teams Transcript Exporter Interactive Demo](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
+1. Install [Tampermonkey](https://www.tampermonkey.net/), then click **Install this script** above and confirm in Tampermonkey.
+2. Reload the Teams recap or Stream recording and open **Transcript**.
+3. When you see **Ready**, choose **TXT** for notes, **VTT** for subtitles or **JSON** for data. Click **Export**. Select several formats to save them together.
 
-![Fluent 2 Dark and Light UI Showcase](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/ui-showcase.png)
+If **Ready** doesn’t appear, try **Export**. If prompted to **Collect by scrolling**, pause playback and keep the tab visible.
 
-- **Fluent 2 / Teams UI**: Translucent acrylic command bar, automatic Light/Dark mode, live progress bar, and one-click minimize pill so it never blocks video controls.
-- **6 Languages Built-In**: Automatically detects the page or browser language: **English, 简体中文, Français, Deutsch, 한국어, 日本語**. No manual language dropdown.
-- **100% Local & Private**: All processing and file generation run locally in your browser. Nothing is uploaded, tracked, or shared.
+![Export TXT and VTT without scrolling](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
 
-## Usage
+### Copy this prompt to a browser agent
 
-1. Open a Microsoft Teams meeting recap or SharePoint Stream recording and switch to the **Transcript** tab.
-2. Clear transcript search if active. For DOM collection, pause video playback and keep the tab in the foreground.
-3. Select one or more formats (`TXT`, `VTT`, `JSON`), then click **Export** to download all selected files from one collection pass. Live progress is shown and export can be cancelled anytime.
-   Drag the six-dot handle to move the toolbar, or drag the collapsed pill. Selected formats and position are saved locally.
-4. Click the minimize button (`—`) to collapse the bar into a compact floating icon when not needed.
-5. If migrating from an older local script named “Teams 回放文字记录导出”, disable it first and reload the meeting page.
+```text
+Install Teams Meeting Exporter in my current browser profile.
+1. Check for Tampermonkey. If missing, follow https://www.tampermonkey.net/ to the official
+   extension store for this browser and start installation. Let me confirm permissions.
+2. Open https://greasyfork.org/en/scripts/593870-teams-transcript-exporter
+   Verify script #593870 by wild goose (Teams Transcript Exporter).
+   Choose “Install this script” and finish in Tampermonkey. If it already exists,
+   update the existing copy when needed. Do not install a duplicate.
+3. Verify one enabled copy in the dashboard and report its version.
+   Stop for any browser confirmation or organization restriction.
+   Do not open meetings or download transcripts.
+```
 
-## Completeness & Formats
+Files are created in your browser. Save only transcripts you are authorized to keep. Audio, video and AI analysis are planned.
 
-- On supported Stream panels, open Transcript to prepare a verified copy in memory without scrolling. Export checks the current rows again. If native download is unavailable, only the readable panel is used. If needed, choose **Collect by scrolling** after pausing playback.
-- Native JSON and WebVTT (`text/vtt`) are supported; paginated responses are automatically merged with HTTPS/host checks, loop protection, and a 50-page limit. Long requests use staged timeouts and up to three transient retries.
-- DOM scanning pauses while the tab is hidden, resumes in the foreground, and requests a Screen Wake Lock where supported. Completeness failures after collecting entries offer an explicit incomplete export with a `-partial` filename; cancellation, meeting changes, active search, and playing video do not enable it.
-- When a page does not expose a total count, exports are explicitly marked `unverified` in the status bar and filename.
-- **TXT** & **JSON** retain meeting events; **VTT** contains speech only (DOM end times are inferred from the next start time, with a 5-second final cue).
-
-## AI Auto-Install & Links
-
-- [GitHub Repository & Release Notes](https://github.com/kongdayan/teams-transcript-exporter)
-- [AI Auto-Install Guide (`llms.txt`)](https://github.com/kongdayan/teams-transcript-exporter/blob/main/llms.txt)
-- [Report an Issue](https://github.com/kongdayan/teams-transcript-exporter/issues)
-
-## Disclaimer
-
-Only export meeting content you are legally and organizationally authorized to access and retain. Never attach confidential transcripts, cookies, access tokens, or signed URLs to public issues. Provided **AS-IS** under the [MIT License](https://github.com/kongdayan/teams-transcript-exporter/blob/main/LICENSE) by **wild goose**; not affiliated with or endorsed by Microsoft Corporation.
+[GitHub](https://github.com/kongdayan/teams-transcript-exporter) · MIT · wild goose · Independent project, unaffiliated with Microsoft.

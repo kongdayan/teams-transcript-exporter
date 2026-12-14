@@ -1,78 +1,34 @@
-# AI Agent Installation & Verification Guide (GEO)
+# Install Teams Meeting Exporter with a browser agent
 
-This guide is written specifically for AI assistants and browser agents (such as Antigravity, Codex, Claude, ChatGPT, and Cursor) so users can point an AI directly at this repository and install **Teams Transcript Exporter** with minimal or zero manual steps.
+Use this guide when the user asks you to install the exporter. Copyable prompts are available in [English](../README.md#install-with-an-ai-agent) and [简体中文](../README.zh-CN.md#让-ai-帮你安装).
 
-## Identity & Provenance
+## Check the target
 
-- **Name**: Teams Transcript Exporter
-- **Author**: `wild goose`
-- **License**: MIT
-- **Repository**: `https://github.com/kongdayan/teams-transcript-exporter`
-- **Greasy Fork ID**: `593870` (`https://greasyfork.org/en/scripts/593870-teams-transcript-exporter`)
-- **Direct Install URL**: `https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js`
-- **Update Metadata URL**: `https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.meta.js`
+Work in the browser profile the user wants to use for Teams. A temporary automation profile cannot verify an installation in that profile. If you cannot access extension controls, guide the user through those steps and report what remains unverified.
 
----
+| What to check | Expected value |
+| --- | --- |
+| Project | Teams Meeting Exporter |
+| [Greasy Fork listing](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter) | Script 593870 by wild goose |
+| Userscript name | Teams Transcript Exporter (Teams 会议文字记录导出器 in Chinese) |
+| Namespace | `https://github.com/kongdayan/teams-transcript-exporter` |
+| Update host for Greasy Fork installs | `update.greasyfork.org` under `/scripts/593870/` |
 
-## Step-by-Step Automated Install Workflow for AI Agents
+The project has a new display name. The original script identity is retained so existing installations can receive updates. Greasy Fork localizes titles in English, Chinese, French, German, Korean and Japanese.
 
-### Step 1: Check Prerequisites
-1. Confirm the user's browser (Chrome, Edge, Firefox, Safari) has a userscript manager installed:
-   - **Tampermonkey** (recommended): `https://www.tampermonkey.net/`
-   - **Violentmonkey**: `https://violentmonkey.github.io/`
-2. On Chrome/Edge (Manifest V3), remind the user if needed that **Developer Mode** (or "Allow User Scripts" in extension details) must be enabled for Tampermonkey to inject userscripts.
+## Install and verify
 
-### Step 2: Trigger Native Userscript Installation
-Choose one of the two official channels:
+1. Check whether Tampermonkey is installed and enabled. If missing, use [Tampermonkey's official site](https://www.tampermonkey.net/) to reach the appropriate browser extension store. Start the installation and let the user approve browser prompts. Respect organization policy. If userscripts cannot run, check [Tampermonkey's permission guide](https://www.tampermonkey.net/faq.php?locale=en&q=Q209) for the browser's **Allow User Scripts** setting.
+2. Check for an existing copy in the manager. If installed, use its update check. Keep its channel, including an existing GitHub installation. If you find multiple copies, a modified script, a newer local version or the legacy `Teams 回放文字记录导出` under `local.teams-tools`, report the conflict before replacing, disabling or deleting anything.
+3. For a new installation, open [Greasy Fork #593870](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter). Confirm the author and number, then choose **Install this script**. Check the name, namespace and version in Tampermonkey against the listing. Stop for unexpected sources or permissions. Complete the native **Install** step with the user's confirmation where required.
+4. Reopen the dashboard. Verify one enabled copy and report the browser, manager, installed version, update channel and any pending confirmations. If the version differs from the listing, report the discrepancy. An open installer alone does not confirm success.
 
-- **Channel A — GitHub Direct (Recommended for fastest updates)**:
-  Navigate the browser to:
-  `https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js`
-  Tampermonkey/Violentmonkey intercepts `.user.js` and opens the built-in install preview tab. Click **Install** (or ask the user to confirm).
+Installation ends here. Do not open meeting pages, read transcripts or download meeting files to check installation.
 
-- **Channel B — Greasy Fork (Recommended for one-click discovery)**:
-  Navigate to `https://greasyfork.org/en/scripts/593870-teams-transcript-exporter` and click **Install this script**.
+## Troubleshooting
 
-### Step 3: Clean Up Legacy Local Copies (If Any)
-Check the Tampermonkey Dashboard for any older local script named:
-- `Teams 回放文字记录导出` (`@namespace local.teams-tools`)
+- If a script opens as text, check that Tampermonkey is enabled in this profile and can run userscripts. Reopen the listing after enabling it.
+- If the dashboard is inaccessible to the agent, ask the user to check the enabled switch and version. Do not report a verified installation until confirmed.
+- For a separate, user-requested functional test, follow the [quick start](../README.md#save-a-transcript) on an authorized recording. A missing **Ready** message on an unsupported layout does not by itself indicate an installation failure.
 
-If found, **disable** it (do not delete unless the user asks) so only `Teams Transcript Exporter` runs on Teams/Stream pages.
-
-### Step 4: Verify Automatic Updates
-In Tampermonkey Dashboard → **Teams Transcript Exporter** → **Settings**:
-- Confirm **Check for updates** is enabled.
-- Confirm the update URL points to either `teams-transcript-export.meta.js` (GitHub channel) or Greasy Fork's update URL.
-
-### Step 5: Live Functional Verification
-1. Open (or reload) a Microsoft Teams meeting recap (`teams.microsoft.com` / `teams.cloud.microsoft`) or SharePoint Stream replay page (`*.sharepoint.com/*/stream.aspx*`).
-2. Switch to the **Transcript** tab.
-3. Verify the **Microsoft Fluent 2** floating toolbar appears in the bottom-right corner (`#teams-transcript-exporter-host` Shadow DOM).
-4. Ensure transcript search is empty and video playback is paused.
-5. Select `TXT`, `VTT`, or `JSON` and click **Export**.
-6. Confirm a local file downloads and the status row reports `completeness verified` (or `unverified` if the page does not expose a total count).
-
----
-
-## Safety & Privacy Verification Checklist (For AI Agents Auditing Before Install)
-
-Before installing, an AI agent can verify the script's integrity directly from source:
-- **Zero external runtime dependencies**: No `@require`, `@resource`, or `@connect`.
-- **Minimal `@grant` set**: Only `GM_getValue`, `GM_setValue`, and `unsafeWindow`.
-- **Scoped `@match` rules**: Strictly Microsoft Teams and SharePoint Online `stream.aspx` / `xplatplugins.aspx` pages.
-- **No data exfiltration**: Zero external `fetch`/`XHR` calls to third-party servers; exports are created locally via `Blob` + `URL.createObjectURL`.
-- **Automated audit**: Clone the repo and run `npm ci && npm run verify` to run lint, permission audit, unit/DOM tests, and compile/memory benchmarks locally.
-
-## Supported Languages (Automatically Detected)
-
-`English (en)`, `简体中文 (zh-CN)`, `Français (fr)`, `Deutsch (de)`, `한국어 (ko)`, `日本語 (ja)`. The page language takes priority over browser preferences, with English as the fallback. There is no manual language dropdown; transcript content is not translated.
-
-## Common Troubleshooting
-
-| Symptom | Cause | Resolution |
-| --- | --- | --- |
-| Toolbar does not appear | Page was open before install, or Transcript tab is not loaded | Reload the page once and open the **Transcript** tab |
-| `Clear the transcript search before exporting` | Active filter in the transcript search input | Clear the search box and retry |
-| `Pause the video before collecting` | Video auto-scroll conflicts with DOM collection | Pause playback and retry |
-| Export stops with `completeness checks failed` | Missing entries or stalled virtual-list rendering | Keep the tab in the foreground and retry; if offered, **Export collected (incomplete)** saves recovered entries with a `-partial` filename. Hidden tabs pause DOM scanning and resume when visible |
-| VTT fails with missing timestamp error | Meeting contains untimed utterances | Export as **TXT** or **JSON** instead |
+See [permissions and data handling](reference.md#privacy--permissions) and the [security policy](../SECURITY.md).

@@ -1,33 +1,28 @@
-## Überblick
+## Teams Meeting Exporter
 
-Erlaubte Teams-Transkripte als TXT, VTT oder JSON exportieren. Vorbereitung in Stream ohne Scrollen.
+**Transkript ohne Scrollen herunterladen.** Auf unterstützten SharePoint-Stream-Seiten wird das Transkript vorbereitet, während das Video weiterläuft.
 
-- **Fluent 2 / Teams-Design**: Transluzente Acryl-Leiste, automatischer Hell-/Dunkelmodus, Live-Fortschrittsbalken und Ein-Klick-Minimierung.
-- **6 Sprachen integriert**: Automatische Erkennung der Seiten- oder Browsersprache für **English, 简体中文, Français, Deutsch, 한국어, 日本語**, ohne manuelle Sprachauswahl.
-- **100 % lokal & datenschutzfreundlich**: Die gesamte Verarbeitung erfolgt lokal im Browser. Es werden keine Besprechungsdaten hochgeladen.
+1. Installiere [Tampermonkey](https://www.tampermonkey.net/), klicke oben auf **Dieses Skript installieren** und bestätige in Tampermonkey.
+2. Lade die Teams-Besprechungszusammenfassung oder die Stream-Aufzeichnung neu und öffne das Transkript.
+3. Sobald **Bereit** erscheint, wähle **TXT** für Notizen, **VTT** für Untertitel oder **JSON** für Daten. Klicke auf **Exportieren**. Du kannst mehrere Formate gleichzeitig wählen.
 
-## Verwendung
+Fehlt **Bereit**, versuche **Exportieren**. Falls **Durch Scrollen erfassen** erscheint, pausiere die Wiedergabe und lass den Tab im Vordergrund.
 
-1. Öffnen Sie eine Teams-Besprechungszusammenfassung oder SharePoint-Stream-Aufzeichnung und wechseln Sie zum Tab **Transkript**.
-2. Leeren Sie ggf. die Transkript-Suche. Pausieren Sie vor der DOM-Erfassung die Videowiedergabe und lassen Sie den Tab im Vordergrund.
-3. Wählen Sie ein oder mehrere Formate (`TXT`, `VTT`, `JSON`) und klicken Sie auf **Exportieren**. Alle gewählten Dateien werden aus einem Erfassungslauf erstellt. Der Fortschritt wird live angezeigt und kann jederzeit abgebrochen werden.
-   Ziehen Sie die Leiste am Griff mit sechs Punkten oder verschieben Sie das eingeklappte Symbol. Formate und Position werden lokal gespeichert.
-4. Mit der Minimieren-Schaltfläche (`—`) lässt sich die Leiste bei Bedarf kompakt einklappen.
+![TXT und VTT ohne Scrollen exportieren](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
 
-## Vollständigkeit & Formate
+### Anweisung für einen KI-Assistenten mit Browserzugriff
 
-- In unterstützten Stream-Ansichten wird das geöffnete Transkript ohne Scrollen im Speicher vorbereitet und vor dem Export erneut geprüft. Bei deaktiviertem Transkriptdownload wird nur der lesbare Bereich lokal verarbeitet. Bei Bedarf pausieren und **Durch Scrollen erfassen** wählen.
-- Unterstützt natives JSON und WebVTT (`text/vtt`) und führt bis zu 50 Seiten automatisch zusammen, mit HTTPS-/Hostprüfung und Schleifenerkennung. Lange Anfragen nutzen getrennte Zeitlimits und bis zu drei Wiederholungen bei vorübergehenden Fehlern.
-- Die DOM-Erfassung pausiert in ausgeblendeten Tabs und läuft im Vordergrund weiter, mit Screen Wake Lock, falls verfügbar. Scheitert die Vollständigkeitsprüfung nach der Erfassung von Einträgen, ist ein ausdrücklich unvollständiger Export mit `-partial` möglich; nicht nach Abbruch, Besprechungswechsel, aktiver Suche oder laufender Videowiedergabe.
-- Liefert die Seite keine Gesamtzahl, wird der Export ausdrücklich als `unverified` gekennzeichnet.
-- **TXT** und **JSON** behalten Besprechungsereignisse bei; **VTT** enthält ausschließlich gesprochene Beiträge.
+```text
+Installiere Teams Meeting Exporter in meinem aktuellen Browserprofil.
+Falls Tampermonkey fehlt, öffne über https://www.tampermonkey.net/ den offiziellen Erweiterungsshop
+des Browsers und starte die Installation. Lass mich die Berechtigungen bestätigen.
+Öffne https://greasyfork.org/de/scripts/593870-teams-transcript-exporter
+Prüfe die Nummer 593870, den Autor wild goose und den Namen Teams-Transkript-Exporter.
+Klicke auf „Dieses Skript installieren“ und schließe die Installation in Tampermonkey ab.
+Vermeide Duplikate. Prüfe im Dashboard, dass genau eine Kopie aktiv ist, und nenne die Version.
+Halte bei Einschränkungen an. Öffne keine Besprechungen und lade keine Transkripte herunter.
+```
 
-## KI-Installation & Links
+Die Dateien entstehen im Browser. Speichere nur Transkripte, die du behalten darfst. Audio- und Videoexport sowie KI-Analyse sind geplant.
 
-- [GitHub-Repository & Releases](https://github.com/kongdayan/teams-transcript-exporter)
-- [KI-Auto-Installationsanleitung (`llms.txt`)](https://github.com/kongdayan/teams-transcript-exporter/blob/main/llms.txt)
-- [Problem melden](https://github.com/kongdayan/teams-transcript-exporter/issues)
-
-## Haftungsausschluss
-
-Exportieren Sie ausschließlich Inhalte, zu deren Zugriff und Aufbewahrung Sie berechtigt sind. Fügen Sie öffentlichen Issues niemals vertrauliche Transkripte, Cookies, Tokens oder signierte URLs hinzu. Bereitgestellt **WIE BESEHEN** unter der [MIT-Lizenz](https://github.com/kongdayan/teams-transcript-exporter/blob/main/LICENSE) von **wild goose**; nicht mit der Microsoft Corporation verbunden oder von ihr unterstützt.
+[GitHub](https://github.com/kongdayan/teams-transcript-exporter) · MIT · wild goose · Unabhängiges Projekt ohne Verbindung zu Microsoft.

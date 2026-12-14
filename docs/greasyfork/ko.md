@@ -1,33 +1,28 @@
-## 개요
+## Teams Meeting Exporter
 
-저장이 허용된 Teams 대본을 TXT, VTT 또는 JSON으로 내보냅니다. 지원되는 Stream에서는 스크롤 없이 준비합니다.
+**스크롤 없이 회의 대본을 저장하세요.** 지원되는 SharePoint Stream 페이지에서는 동영상을 보는 동안 대본이 자동으로 준비됩니다.
 
-- **Fluent 2 / Teams UI**: 반투명 아크릴 도구 모음, 라이트/다크 테마 자동 적응, 실시간 진행률 표시줄, 동영상 컨트롤을 가리지 않는 원클릭 최소화 지원.
-- **6개 언어 기본 내장**: 페이지 또는 브라우저 언어에 따라 **English, 简体中文, Français, Deutsch, 한국어, 日本語**를 자동 감지합니다. 수동 언어 선택 메뉴는 없습니다.
-- **100% 로컬 처리**: 모든 분석과 파일 생성이 브라우저 내에서만 실행되며 어떤 회의 내용도 외부로 전송되지 않습니다.
+1. [Tampermonkey](https://www.tampermonkey.net/)를 설치한 다음 이 페이지 상단의 스크립트 설치 버튼을 누르고 Tampermonkey에서 확인하세요.
+2. Teams 회의 요약 또는 Stream 녹화 페이지를 새로 고치고 대본을 여세요.
+3. **준비 완료**가 표시되면 메모용 **TXT**, 자막용 **VTT**, 데이터 처리용 **JSON** 중 원하는 형식을 선택하고 **내보내기**를 누르세요. 여러 형식을 한 번에 저장할 수 있습니다.
 
-## 사용 방법
+**준비 완료**가 나타나지 않으면 **내보내기**를 눌러 보세요. **스크롤로 수집**이 표시되면 재생을 일시 중지하고 탭을 화면에 띄운 채 수집하세요.
 
-1. Microsoft Teams 회의 요약 또는 SharePoint Stream 녹화 페이지를 열고 **대본(Transcript)** 탭으로 이동합니다.
-2. 대본 검색어가 입력되어 있다면 지워 주세요. DOM 수집 시 동영상을 일시 중지하고 탭을 활성 상태로 유지하세요.
-3. `TXT`, `VTT`, `JSON` 중 하나 이상을 선택하고 **내보내기**를 클릭하면 한 번 수집한 데이터로 선택한 모든 파일을 생성합니다. 진행 상황이 실시간 표시되며 언제든 취소할 수 있습니다.
-   점 6개 핸들이나 접힌 아이콘을 드래그하여 위치를 옮길 수 있습니다. 선택한 형식과 위치는 로컬에 저장됩니다.
-4. 필요하지 않을 때는 최소화 버튼(`—`)을 눌러 작은 플로팅 아이콘으로 접어 둘 수 있습니다.
+![스크롤 없이 TXT와 VTT 내보내기](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
 
-## 무결성 및 형식 안내
+### 브라우저를 조작할 수 있는 AI에 복사할 요청문
 
-- 지원되는 Stream 창에서 대본을 열면 스크롤 없이 메모리에서 준비하고 내보내기 전에 다시 확인합니다. 기본 다운로드를 사용할 수 없으면 열려 있는 대본 창의 내용만 로컬에서 처리합니다. 필요한 경우 재생을 일시 중지하고 **스크롤로 수집**을 선택하세요.
-- 네이티브 JSON과 WebVTT(`text/vtt`)를 지원하며 페이지 응답을 자동 병합합니다. HTTPS/호스트 검사, 순환 방지 및 최대 50페이지 제한을 적용합니다. 긴 요청에는 단계별 시간 제한과 일시적 오류 시 최대 3회 재시도를 적용합니다.
-- 숨겨진 탭에서는 DOM 수집을 일시 중지하고 활성화 시 재개하며, 지원되는 경우 Screen Wake Lock을 요청합니다. 항목 수집 후 완전성 검사에 실패하면 `-partial` 파일로 불완전한 내보내기를 명시적으로 선택할 수 있습니다. 취소, 회의 변경, 검색 중 또는 동영상 재생 중에는 제공되지 않습니다.
-- 페이지에서 전체 개수를 제공하지 않는 경우 상태 표시줄과 파일 이름에 `unverified`가 명시됩니다.
-- **TXT**와 **JSON**은 회의 이벤트 항목을 유지하며, **VTT**는 발화 자막만 출력합니다.
+```text
+현재 브라우저 프로필에 Teams Meeting Exporter를 설치해 주세요.
+Tampermonkey가 없다면 https://www.tampermonkey.net/ 에서 브라우저 공식 확장 프로그램 스토어로 이동해
+설치를 시작하고 권한은 제가 확인하도록 해 주세요.
+https://greasyfork.org/ko/scripts/593870-teams-transcript-exporter 에서
+번호 593870, 작성자 wild goose, 이름 ‘Teams 회의 대본 내보내기’를 확인해 주세요.
+중복 설치를 피하고 스크립트 설치 버튼을 눌러 Tampermonkey에서 설치를 완료해 주세요.
+관리 화면에서 한 개만 활성화되어 있는지 확인하고 버전을 알려 주세요.
+제한이 있으면 멈추세요. 회의를 열거나 대본을 다운로드하지 마세요.
+```
 
-## AI 자동 설치 및 링크
+파일은 브라우저에서 생성됩니다. 저장 권한이 있는 대본만 보관하세요. 오디오 및 비디오 내보내기와 AI 분석은 향후 지원할 예정입니다.
 
-- [GitHub 저장소 및 릴리스](https://github.com/kongdayan/teams-transcript-exporter)
-- [AI 자동 설치 가이드 (`llms.txt`)](https://github.com/kongdayan/teams-transcript-exporter/blob/main/llms.txt)
-- [이슈 제보](https://github.com/kongdayan/teams-transcript-exporter/issues)
-
-## 면책 조항
-
-접근 및 보관 권한이 있는 회의 내용만 내보내세요. 공개 이슈에 기밀 대본, 쿠키, 액세스 토큰 또는 서명된 URL을 절대 첨부하지 마세요. 본 스크립트는 **wild goose**가 [MIT 라이선스](https://github.com/kongdayan/teams-transcript-exporter/blob/main/LICENSE)에 따라 **있는 그대로(AS-IS)** 제공하며, Microsoft Corporation과 무관합니다.
+[GitHub](https://github.com/kongdayan/teams-transcript-exporter) · MIT · wild goose · Microsoft와 무관한 독립 프로젝트입니다.

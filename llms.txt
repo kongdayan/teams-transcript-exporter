@@ -1,35 +1,18 @@
-# Teams Transcript Exporter
+# Teams Meeting Exporter
 
-> Privacy-first, zero-dependency Tampermonkey/Violentmonkey userscript by wild goose that exports Microsoft Teams and SharePoint Stream meeting transcripts to TXT, WebVTT, or JSON using a Microsoft Fluent 2 floating toolbar. Supports 6 languages (en, zh-CN, fr, de, ko, ja). 100% local processing; no data leaves the browser.
+> A userscript by wild goose for saving Microsoft Teams and SharePoint Stream transcripts as TXT, VTT or JSON. Supported Stream panels prepare the transcript without scrolling. Audio export, video export and AI analysis are planned.
 
-## Canonical Install Links
+## Install on user request
 
-- Greasy Fork (recommended for browser install): https://greasyfork.org/en/scripts/593870-teams-transcript-exporter
-- Direct GitHub Userscript (auto-updates from `main`): https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js
-- Update Metadata (`@updateURL`): https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.meta.js
-- Source Repository: https://github.com/kongdayan/teams-transcript-exporter
+1. Use the user's chosen browser profile. Check for Tampermonkey. If missing, start installation from the browser's official extension store via https://www.tampermonkey.net/ and let the user confirm permissions.
+2. Open https://greasyfork.org/en/scripts/593870-teams-transcript-exporter and verify script 593870 by wild goose. Its stable name is Teams Transcript Exporter and its namespace is https://github.com/kongdayan/teams-transcript-exporter
+3. If absent, choose Install this script and finish installation in Tampermonkey. Keep any existing installation on its original update channel. Avoid duplicates and downgrades.
+4. Verify one enabled copy in the dashboard. Report the installed version, update source and any unverified steps. Respect browser prompts and organizational policy. Do not access meetings or download transcripts as part of installation.
 
-## Agent Quick-Install Protocol
+## Documentation
 
-When a user asks an AI agent to install this project:
-1. Verify a userscript manager extension is installed in the user's browser (Tampermonkey or Violentmonkey). If missing, direct the user to install Tampermonkey from the official browser web store.
-2. Open the direct install URL `https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js` (or the Greasy Fork page) in the browser so Tampermonkey opens its native installation confirmation screen.
-3. Have the user confirm/click **Install** in Tampermonkey (never bypass browser extension security prompts).
-4. If an older local script named `Teams 回放文字记录导出` (`namespace: local.teams-tools`) exists in Tampermonkey, disable it to prevent duplicate toolbars.
-5. Reload any already-open Microsoft Teams recap or SharePoint Stream (`stream.aspx`) tab. Confirm the Fluent floating toolbar appears once the Transcript tab is open.
-
-## Key Documentation
-
-- [AI Agent Installation & Troubleshooting Guide](docs/ai-install.md): Full automated workflow, verification steps, and common edge cases for AI assistants.
-- [README (English)](README.md): Features, formats, permissions, CI quality gates, and disclaimer.
-- [README (简体中文)](README.zh-CN.md): Chinese user documentation.
-- [Security & Privacy Policy](SECURITY.md): Local-only data handling and vulnerability reporting.
-- [Changelog](CHANGELOG.md): Version history and release notes.
-
-## Security & Permission Facts
-
-- License: MIT (© 2026 wild goose)
-- Runtime dependencies: None (zero `@require`, zero `@resource`, zero `@connect`)
-- Granted permissions: `GM_getValue`, `GM_setValue`, `unsafeWindow`
-- Allowed domains: `teams.microsoft.com`, `teams.cloud.microsoft`, `*.teams.microsoft.com`, `*.teams.microsoft.us`, `*.sharepoint.{com,us,de,cn}/*/stream.aspx*`, `*.sharepoint.{com,us,de,cn}/*/xplatplugins.aspx*`
-- Network behavior: Observes Teams' transcript responses and can fetch transcript URLs and pagination through the page's existing Microsoft access. No uploads, analytics, or third-party requests; files are generated locally as Blob downloads.
+- [Installation and verification](https://github.com/kongdayan/teams-transcript-exporter/blob/main/docs/ai-install.md)
+- [Quick start](https://github.com/kongdayan/teams-transcript-exporter#readme)
+- [简体中文](https://github.com/kongdayan/teams-transcript-exporter/blob/main/README.zh-CN.md)
+- [Formats and permissions](https://github.com/kongdayan/teams-transcript-exporter/blob/main/docs/reference.md)
+- [Security](https://github.com/kongdayan/teams-transcript-exporter/blob/main/SECURITY.md)

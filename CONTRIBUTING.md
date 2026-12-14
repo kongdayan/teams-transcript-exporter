@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping make Teams Transcript Exporter more reliable.
+Thanks for helping make Teams Meeting Exporter more reliable.
 
 1. Create a focused branch and keep the published userscript readable.
 2. Do not add analytics, remote executable code, meeting data, access tokens, or captured transcript URLs.
