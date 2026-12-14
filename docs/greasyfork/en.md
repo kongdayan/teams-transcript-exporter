@@ -14,6 +14,7 @@ If **Ready** doesn’t appear, try **Export**. If prompted to **Collect by scrol
 
 ```text
 Install Teams Meeting Exporter in my current browser profile.
+The project homepage is https://github.com/kongdayan/teams-transcript-exporter
 1. Check for Tampermonkey. If missing, follow https://www.tampermonkey.net/ to the official
    extension store for this browser and start installation. Let me confirm permissions.
 2. Open https://greasyfork.org/en/scripts/593870-teams-transcript-exporter

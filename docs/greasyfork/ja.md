@@ -14,6 +14,7 @@
 
 ```text
 現在のブラウザープロファイルに Teams Meeting Exporter をインストールしてください。
+プロジェクトのページは https://github.com/kongdayan/teams-transcript-exporter です。
 Tampermonkey がなければ https://www.tampermonkey.net/ から公式拡張機能ストアへ進み、
 インストールを開始してください。権限は私が確認します。
 https://greasyfork.org/ja/scripts/593870-teams-transcript-exporter を開き、

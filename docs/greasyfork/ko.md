@@ -14,6 +14,7 @@
 
 ```text
 현재 브라우저 프로필에 Teams Meeting Exporter를 설치해 주세요.
+프로젝트 주소는 https://github.com/kongdayan/teams-transcript-exporter 입니다.
 Tampermonkey가 없다면 https://www.tampermonkey.net/ 에서 브라우저 공식 확장 프로그램 스토어로 이동해
 설치를 시작하고 권한은 제가 확인하도록 해 주세요.
 https://greasyfork.org/ko/scripts/593870-teams-transcript-exporter 에서

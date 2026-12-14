@@ -14,6 +14,7 @@
 
 ```text
 请在我当前的浏览器和用户配置中安装 Teams Meeting Exporter。
+项目主页是 https://github.com/kongdayan/teams-transcript-exporter
 1. 检查是否已安装篡改猴（Tampermonkey）。若没有，从 https://www.tampermonkey.net/
    进入当前浏览器的官方扩展商店并发起安装。需要确认权限时让我操作。
 2. 打开 https://greasyfork.org/zh-CN/scripts/593870-teams-transcript-exporter
