@@ -32,7 +32,7 @@ For transcripts you are authorized to access and retain. Typical limitations var
 
 | Teams Built-in Download | Manual Copy-Paste | Basic Scrapers | **Teams Transcript Exporter** |
 | --- | --- | --- | --- |
-| Often disabled by IT policy | Requires selecting and copying text | Depends on rendered page content | **Stops export when Stream disables transcript downloads** |
+| Often disabled by IT policy | Requires selecting and copying text | Depends on rendered page content | **Formats the open transcript locally when native file downloads are unavailable** |
 | Native files, when available | Virtual scrolling can omit rows and lose timing | Often limited to a single format | **Native JSON/WebVTT + automatic pagination; TXT/VTT/JSON from one collection** |
 | Availability depends on policy | Long meetings require repeated manual work | Fixed timeouts can cut long meetings short | **Recovery for 3h+ meetings: staged timeouts, retries, foreground resume and explicit `-partial` export** |
 | No fallback when download is unavailable | No automated completeness check | Completeness checks may be absent | **Stable IDs, total-count and contiguous `1..N` checks on the DOM fallback** |
@@ -185,7 +185,7 @@ The toolbar automatically detects your Teams page language, then browser languag
 
 ## How It Works
 
-**No-scroll preparation**  With the Stream transcript download command enabled, the script checks the mounted React list against the total, unique IDs, time order and visible speech positions, speakers, text and timing. Preparation makes no additional requests or downloads. The snapshot stays in page memory and is rechecked at export. JSON reports `"source": "memory"`. Start and stop events are included in TXT and JSON and omitted from VTT. Closed panels and changes to React internals can make this path unavailable.
+**No-scroll preparation**  When the transcript panel is open, the script checks the mounted React list against the total, unique IDs, time order and visible speech positions, speakers, text and timing. Preparation makes no additional requests or downloads. When a recognized Stream panel has no available download command, the script only uses the readable panel and skips file and pagination requests. The snapshot stays in page memory and is rechecked at export. JSON reports `"source": "memory"`. Start and stop events are included in TXT and JSON and omitted from VTT. Closed panels and changes to React internals can make this path unavailable.
 
 1. **Early Network Observation (`@run-at document-start`)**: Passively inspects Teams' own transcript-related `fetch` and `XMLHttpRequest` responses to capture JSON or WebVTT (`text/vtt`) entries and temporary download URLs. Paginated responses (`@odata.nextLink` and related fields) are automatically fetched and merged, with a 50-page cap, HTTPS/host checks, loop protection, and binary `/media` filtering.
 2. **Integrity Cross-Check and Recovery**: Native entries are validated against the visible transcript list and expected total, allowing one-second timestamp precision differences. Requests allow 45 seconds for headers, 20 seconds of streaming inactivity and 60 seconds for non-streaming bodies, with up to three transient retries using exponential backoff and `Retry-After`. Signed URLs and fuller cached transcripts are preserved. Expired URLs can fall back to DOM collection. Restart export after navigation.
@@ -206,7 +206,7 @@ This script follows a strict **least-privilege** permission model enforced by au
 
 ## Development & CI Quality Gates
 
-The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **88+ regression tests**. Pull-request CI runs tests across Node 22 & 24, with separate policy and performance jobs:
+The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **90+ regression tests**. Pull-request CI runs tests across Node 22 & 24, with separate policy and performance jobs:
 
 Runtime bundle budgets: **100 KB raw / 30 KB gzip**.
 

@@ -1,6 +1,6 @@
 # Greasy Fork Listing & Multilingual Sync Guide
 
-Maintainer index for the **v2.5.0** store copy. The six publishable descriptions live in [`docs/greasyfork/`](greasyfork/); this guide is configuration documentation, not listing text to paste into the store.
+Maintainer index for the **v2.5.1** store copy. The six publishable descriptions live in [`docs/greasyfork/`](greasyfork/); this guide is configuration documentation, not listing text to paste into the store.
 
 Keep every locale aligned on these capabilities:
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 - 2026-12-14
+
+- Separate local formatting of an open transcript from Stream file downloads. When the native transcript command is disabled or missing on a recognized panel, skip file and pagination requests. Recheck the panel before saving.
+
 ## 2.5.0 - 2026-12-14
 
 - Prepare verified transcripts in page memory on supported Stream panels. Check the mounted React list against visible rows and revalidate before exporting. The new JSON source is `memory`.

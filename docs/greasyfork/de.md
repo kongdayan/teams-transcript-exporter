@@ -16,7 +16,7 @@ Erlaubte Teams-Transkripte als TXT, VTT oder JSON exportieren. Vorbereitung in S
 
 ## Vollständigkeit & Formate
 
-- In unterstützten Stream-Ansichten wird das geöffnete Transkript ohne Scrollen im Speicher vorbereitet und vor dem Export erneut geprüft. Bei deaktiviertem Transkriptdownload ist der Export gesperrt. Bei Bedarf pausieren und **Durch Scrollen erfassen** wählen.
+- In unterstützten Stream-Ansichten wird das geöffnete Transkript ohne Scrollen im Speicher vorbereitet und vor dem Export erneut geprüft. Bei deaktiviertem Transkriptdownload wird nur der lesbare Bereich lokal verarbeitet. Bei Bedarf pausieren und **Durch Scrollen erfassen** wählen.
 - Unterstützt natives JSON und WebVTT (`text/vtt`) und führt bis zu 50 Seiten automatisch zusammen, mit HTTPS-/Hostprüfung und Schleifenerkennung. Lange Anfragen nutzen getrennte Zeitlimits und bis zu drei Wiederholungen bei vorübergehenden Fehlern.
 - Die DOM-Erfassung pausiert in ausgeblendeten Tabs und läuft im Vordergrund weiter, mit Screen Wake Lock, falls verfügbar. Scheitert die Vollständigkeitsprüfung nach der Erfassung von Einträgen, ist ein ausdrücklich unvollständiger Export mit `-partial` möglich; nicht nach Abbruch, Besprechungswechsel, aktiver Suche oder laufender Videowiedergabe.
 - Liefert die Seite keine Gesamtzahl, wird der Export ausdrücklich als `unverified` gekennzeichnet.

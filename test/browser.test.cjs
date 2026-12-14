@@ -849,26 +849,48 @@ test('Stream honors explicit scrolling only when requested and retains the nativ
   assert.equal(c.scrolls(), 0);
 });
 
-test('Stream refuses restricted downloads and invalidates readiness when the command disappears', async (t) => {
+test('a readable panel formats its loaded rows locally even when native file download is unavailable', async (t) => {
   const b = streamFixture(t, { blocked: true });
   const button = b.shadow.querySelector('.export');
-  assert.equal(button.disabled, true);
-  assert.match(b.shadow.querySelector('.status').textContent, /unavailable/);
-  await b.capture(nativePayload);
-  button.click(); await b.clock.advance(0);
-  assert.equal(b.downloads.length, 0);
-  b.command.setAttribute('aria-disabled', 'false'); await b.clock.advance(250);
   assert.equal(button.disabled, false);
   assert.match(b.shadow.querySelector('.status').textContent, /Ready/);
-  b.command.remove(); button.click(); await b.clock.advance(250);
-  assert.equal(button.disabled, true); assert.equal(b.downloads.length, 0); assert.equal(b.scrolls(), 0);
+  const result = await exportJson(b);
+  assert.equal(result.source, 'memory');
+  assert.equal(result.count, 3);
+  assert.equal(b.command.getAttribute('aria-disabled'), 'true');
+  assert.equal(b.getFetchCount(), 0);
+  assert.equal(b.scrolls(), 0);
 });
 
-test('stop pending memory files on cancellation, navigation, model change or permission loss', async (t) => {
+test('local-only mode never fetches an earlier file URL or follows native pagination', async (t) => {
+  for (const payload of [metadataPayload, { ...nativePayload, nextLink: pageTwoUrl }]) {
+    const b = streamFixture(t, { mount: false });
+    await b.capture(payload);
+    b.command.disabled = true;
+    const before = b.getFetchCount();
+    b.shadow.querySelector('.export').click(); await b.clock.advance(0);
+    assert.equal(b.getFetchCount(), before); assert.equal(b.scrolls(), 0);
+    assert.equal(b.downloads.length, 0);
+    assert.equal(b.shadow.querySelector('.scroll-export').hidden, false);
+    b.shadow.querySelector('.scroll-export').click(); await b.clock.advance(360);
+    assert.equal(JSON.parse(await b.blobs[0].text()).source, 'dom');
+    assert.equal(b.getFetchCount(), before);
+  }
+});
+
+test('closing the readable panel discards prepared data and does not fetch a file', async (t) => {
+  const b = streamFixture(t, { blocked: true });
+  b.root.hidden = true;
+  b.shadow.querySelector('.export').click(); await b.clock.advance(250);
+  assert.equal(b.downloads.length, 0); assert.equal(b.getFetchCount(), 0);
+  assert.match(b.shadow.querySelector('.status').textContent, /No transcript/);
+});
+
+test('stop pending memory files on cancellation, navigation or model change', async (t) => {
   for (const change of [
     b => b.shadow.querySelector('.cancel').click(),
     b => { b.win.document.title = 'Other meeting'; },
-    b => { b.command.disabled = true; },
+    b => { b.root.hidden = true; },
     b => { b.entries[1].text = 'Changed'; },
     b => { b.root.remove(); },
   ]) {
@@ -893,16 +915,14 @@ test('search suspends memory preparation and clearing the filter restores readin
   assert.match(b.shadow.querySelector('.status').textContent, /Ready/);
 });
 
-test('Stream waits for an enabled transcript command on a newly mounted side panel', async (t) => {
+test('Stream prepares a readable side panel without a native file command', async (t) => {
   const b = streamFixture(t);
   b.command.remove();
   b.win.document.body.setAttribute('role', 'complementary');
   b.win.history.pushState({}, '', '?id=next');
   b.props.items = [...b.entries];
   await b.clock.advance(250);
-  assert.equal(b.shadow.querySelector('.export').disabled, true);
-  b.win.document.body.prepend(b.command);
-  await b.clock.advance(250);
+  assert.match(b.shadow.querySelector('.status').textContent, /Ready/);
   assert.equal(b.shadow.querySelector('.export').disabled, false);
   assert.equal((await exportJson(b)).source, 'memory');
 });

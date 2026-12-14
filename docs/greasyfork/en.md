@@ -21,7 +21,7 @@ Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Strea
 
 ## Completeness & Formats
 
-- On supported Stream panels, open Transcript to prepare a verified copy in memory without scrolling. Export checks the current rows again. A disabled transcript download command blocks export. If needed, choose **Collect by scrolling** after pausing playback.
+- On supported Stream panels, open Transcript to prepare a verified copy in memory without scrolling. Export checks the current rows again. If native download is unavailable, only the readable panel is used. If needed, choose **Collect by scrolling** after pausing playback.
 - Native JSON and WebVTT (`text/vtt`) are supported; paginated responses are automatically merged with HTTPS/host checks, loop protection, and a 50-page limit. Long requests use staged timeouts and up to three transient retries.
 - DOM scanning pauses while the tab is hidden, resumes in the foreground, and requests a Screen Wake Lock where supported. Completeness failures after collecting entries offer an explicit incomplete export with a `-partial` filename; cancellation, meeting changes, active search, and playing video do not enable it.
 - When a page does not expose a total count, exports are explicitly marked `unverified` in the status bar and filename.

@@ -6,7 +6,7 @@
 // @name:ko      Teams 회의 대본 내보내기
 // @name:ja      Teams 会議トランスクリプトエクスポーター
 // @namespace    https://github.com/kongdayan/teams-transcript-exporter
-// @version      2.5.0
+// @version      2.5.1
 // @description  Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Stream transcripts without scrolling.
 // @description:zh-CN 将获准保存的 Teams 文字记录导出为 TXT、VTT 或 JSON。支持在 Stream 面板免滚动准备。
 // @description:fr Exportez les transcriptions Teams autorisées en TXT, VTT ou JSON. Préparation sans défilement sur Stream.
@@ -64,7 +64,6 @@
       expandTitle: 'Open Teams Transcript Exporter',
       collecting: 'Collecting… {count}',
       ready: 'Ready · {count} entries verified',
-      restricted: 'Transcript download unavailable.',
       started: 'Transcription started',
       stopped: 'Transcription stopped',
       scrollAction: 'Collect by scrolling',
@@ -99,7 +98,6 @@
       expandTitle: '展开 Teams 会议文字记录导出器',
       collecting: '正在收集… {count}',
       ready: '已就绪 · 已核验 {count} 条',
-      restricted: '此页面暂不允许下载文字记录。',
       started: '转录已开始',
       stopped: '转录已停止',
       scrollAction: '滚动采集',
@@ -134,7 +132,6 @@
       expandTitle: 'Ouvrir l’exportateur de transcription Teams',
       collecting: 'Collecte… {count}',
       ready: 'Prêt · {count} entrées vérifiées',
-      restricted: 'Téléchargement de la transcription indisponible.',
       started: 'Transcription démarrée',
       stopped: 'Transcription arrêtée',
       scrollAction: 'Collecter par défilement',
@@ -169,7 +166,6 @@
       expandTitle: 'Teams-Transkript-Exporter öffnen',
       collecting: 'Sammle… {count}',
       ready: 'Bereit · {count} Einträge geprüft',
-      restricted: 'Transkriptdownload nicht verfügbar.',
       started: 'Transkription gestartet',
       stopped: 'Transkription beendet',
       scrollAction: 'Durch Scrollen erfassen',
@@ -204,7 +200,6 @@
       expandTitle: 'Teams 회의 대본 내보내기 열기',
       collecting: '수집 중… {count}',
       ready: '준비 완료 · {count}개 확인됨',
-      restricted: '대본을 다운로드할 수 없습니다.',
       started: '대화 기록 시작',
       stopped: '대화 기록 중지',
       scrollAction: '스크롤로 수집',
@@ -239,7 +234,6 @@
       expandTitle: 'Teams 会議トランスクリプトエクスポーターを開く',
       collecting: '収集中… {count}',
       ready: '準備完了 · {count} 件を確認済み',
-      restricted: 'トランスクリプトをダウンロードできません。',
       started: '文字起こしを開始しました',
       stopped: '文字起こしを停止しました',
       scrollAction: 'スクロールして収集',
@@ -745,6 +739,7 @@
   }
   async function fetchTranscriptPayload(url, signal) {
     for (let attempt = 0; ; attempt++) {
+      if (localPanelOnly()) throw new Error(t('fetchFailed'));
       const controller = new AbortController(); const abort = () => controller.abort(cancelledError());
       signal?.addEventListener('abort', abort, { once: true });
       if (signal?.aborted) abort();
@@ -806,16 +801,19 @@
       (url.hostname !== current.hostname && !trusted.test(url.hostname))) throw new Error(t('fetchFailed'));
     url.hash = ''; return url.href;
   }
-  // Stream's transcript command is separate from the recording download command.
+  // The native command governs file requests only. An open transcript can be
+  // formatted locally without asking the server for a file or another page.
   function streamCommand() { return document.getElementById('downloadTranscript'); }
-  function downloadBlocked() {
+  function localPanelOnly() {
     const command = streamCommand();
     if (command || (/\/stream\.aspx$/i.test(document.location.pathname) &&
         document.querySelector('[role="complementary"] ' + SCROLLER_SELECTOR))) state.streamSeen = true;
     return state.streamSeen && (!command || command.matches(':disabled, [aria-disabled="true"], [disabled]'));
   }
-  function assertDownloadAllowed() {
-    if (downloadBlocked()) throw new Error(t('restricted'));
+  function readablePanel(scroller) {
+    return scroller?.isConnected && scroller.clientHeight > 0 &&
+      !scroller.closest('[hidden], [aria-hidden="true"]') &&
+      !!scroller.querySelector('[data-transcript-copy-field="text"][data-transcript-entry-id]');
   }
 
   // Inspect only the mounted transcript row's ancestors. React's internal layout
@@ -894,7 +892,7 @@
   function prepareStream(scroller, recheck = false) {
     const previous = state.prepared;
     state.prepared = null;
-    if (!scroller?.matches(SCROLLER_SELECTOR) || !streamCommand() || downloadBlocked()) return null;
+    if (!scroller?.matches(SCROLLER_SELECTOR) || !readablePanel(scroller)) return null;
     try {
       assertUnfiltered(document, scroller);
       const first = scroller.querySelector('[data-transcript-copy-field="text"][data-transcript-entry-id]');
@@ -923,10 +921,12 @@
   async function loadEntries(onProgress, signal, onVisibilityChange, allowScroll) {
     const context = syncContext(); const scroller = findScroller(document);
     assertUnfiltered(document, scroller);
-    assertDownloadAllowed();
+    const localOnly = localPanelOnly();
+    if (localOnly && !readablePanel(scroller)) throw new Error(t('noTranscript'));
     const prepared = prepareStream(scroller, true);
     if (prepared) return prepared;
     if (allowScroll) return collectTranscriptFromDom(document, onProgress, { signal, onVisibilityChange });
+    if (localOnly) return null;
     let payload = state.nativePayload; let payloadUrl = state.nativePayloadUrl || state.transcriptUrl;
     if (!payload && state.transcriptUrl && state.pageFetch) {
       try { payload = await fetchTranscriptPayload(state.transcriptUrl, signal); payloadUrl = state.transcriptUrl; }
@@ -934,7 +934,6 @@
     }
     const check = () => {
       if (signal?.aborted) throw cancelledError();
-      assertDownloadAllowed();
       if (pageContext() !== context || findScroller(document) !== scroller) throw new Error(t('switched'));
       assertUnfiltered(document, scroller);
     };
@@ -964,7 +963,7 @@
         const merged = { entries: rawEntries }; const entries = normalizeNativeTranscript(merged);
         check();
         // Verify all pages together against the current recap before caching or exporting.
-        if (entries.length && (!scroller || (nativeMatchesDom(entries, parseVisibleEntries(document, scroller)) && (!expectedCount || entries.length === expectedCount)))) {
+        if (!localPanelOnly() && entries.length && (!scroller || (nativeMatchesDom(entries, parseVisibleEntries(document, scroller)) && (!expectedCount || entries.length === expectedCount)))) {
           if (!state.nativePayload || entries.length >= normalizeNativeTranscript(state.nativePayload).length) {
             state.nativePayload = merged; state.nativePayloadUrl = payloadUrl;
           }
@@ -972,8 +971,7 @@
         }
       } catch (_) { check(); /* An incomplete page chain must pass the independent DOM checks. */ }
     }
-    assertDownloadAllowed();
-    if (streamCommand()) return prepareStream(scroller, true);
+    if (localPanelOnly() || streamCommand()) return prepareStream(scroller, true);
     return collectTranscriptFromDom(document, onProgress, { signal, onVisibilityChange });
   }
 
@@ -1029,7 +1027,7 @@
   function exportPartialTranscript() {
     const ui = state.ui; const pending = state.partialExport;
     if (!ui || ui.busy || !pending) return;
-    if (downloadBlocked()) { clearPartialExport(); setStatus(ui, t('restricted'), 'warn'); return; }
+    if (localPanelOnly() && !readablePanel(findScroller(document))) { clearPartialExport(); setStatus(ui, t('noTranscript'), 'warn'); return; }
     if (pageContext() !== pending.context) {
       clearPartialExport(); setStatus(ui, t('switched'), 'error'); return;
     }
@@ -1039,7 +1037,6 @@
       const files = buildExportFiles(pending.result, normalizeExportFormats(state.exportFormats), basename, t('unknownSpeaker'));
       for (const file of files) {
         if (pageContext() !== pending.context) throw new Error(t('switched'));
-        assertDownloadAllowed();
         downloadFile(file.filename, file.content, file.mimeType);
       }
       setStatus(ui, t('partialExported', { count: pending.result.entries.length, total: pending.result.expectedCount || '?' }), 'warn');
@@ -1088,7 +1085,7 @@
         if (i > 0) await abortableDelay(120, state.controller.signal);
         if (state.controller.signal.aborted) throw cancelledError();
         if (pageContext() !== context) throw new Error(t('switched'));
-        assertDownloadAllowed();
+        if (localPanelOnly() && (result.source === 'native' || !readablePanel(findScroller(document)))) throw new Error(t('switched'));
         if (result.source === 'memory' && (state.prepared?.result !== result ||
             (i > 0 && prepareStream(findScroller(document), true) !== result))) throw new Error(t('switched'));
         downloadFile(files[i].filename, files[i].content, files[i].mimeType);
@@ -1109,8 +1106,7 @@
       try { await wakeLock?.release(); } catch (_) { /* optional browser feature */ }
       ui.busy = false;
       ui.panel.dataset.busy = 'false';
-      ui.exportButton.disabled = downloadBlocked();
-      if (ui.exportButton.disabled) setStatus(ui, t('restricted'), 'warn');
+      ui.exportButton.disabled = false;
       ui.formatButtons.forEach((button) => { button.disabled = false; });
       ui.cancelButton.hidden = true;
       ui.exportLabel.textContent = t('export');
@@ -1610,7 +1606,7 @@
     } catch (_) { /* unrelated media response */ }
   }
   function inspectTranscriptPayload(payload, context, requestUrl) {
-    if (syncContext() !== context || downloadBlocked()) return false;
+    if (syncContext() !== context || localPanelOnly()) return false;
     const url = findTranscriptUrl(payload); const transcript = findNativeTranscript(payload);
     if (!url && !transcript) return false;
     if (url) state.transcriptUrl = url;
@@ -1663,18 +1659,17 @@
     const scroller = findScroller(document);
     if (!state.transcriptUrl && !state.nativePayload && !scroller && !state.ui) return;
     const ui = ensureUi(); if (!ui) return;
-    if (downloadBlocked()) {
-      state.prepared = null; state.nativePayload = null; state.nativePayloadUrl = ''; state.transcriptUrl = '';
-      clearPartialExport(); ui.scrollButton.hidden = true;
-      state.controller?.abort();
-      ui.exportButton.disabled = true;
-      if (ui.status.textContent !== t('restricted')) setStatus(ui, t('restricted'), 'warn');
-      return;
+    if (localPanelOnly()) {
+      state.nativePayload = null; state.nativePayloadUrl = ''; state.transcriptUrl = '';
+      if (!readablePanel(scroller)) {
+        state.prepared = null; clearPartialExport(); ui.scrollButton.hidden = true;
+        if (!ui.busy) setStatus(ui, t('noTranscript'), 'warn');
+        return;
+      }
     }
     if (ui.busy) return;
-    if (ui.exportButton.disabled) { ui.exportButton.disabled = false; setStatus(ui, ''); }
     const previous = state.prepared;
-    if (previous?.scroller === scroller && !state.streamDirty) return;
+    if (previous && previous.scroller === scroller && !state.streamDirty) return;
     state.streamDirty = false;
     const prepared = prepareStream(scroller);
     if (prepared) {
