@@ -743,3 +743,195 @@ test('partial VTT is explicitly incomplete and format validation preserves the o
   assert.match(await timed.blobs[0].text(), /WEBVTT/);
   assert.match(timed.shadow.querySelector('.status').textContent, /1 \/ 2.*incomplete/);
 });
+
+function streamFixture(t, { blocked = false, savedFormats = ['json'], mount = true } = {}) {
+  const entries = [
+    { entryId: 'fixture/1', type: 'Text', speakerDisplayName: 'Ada', text: 'Hello', timestamp: 'PT1S', endTime: 'PT1S' },
+    { entryId: 'fixture/2', type: 'Text', speakerDisplayName: 'Ada', text: 'Hello', timestamp: 'PT2S', endTime: 'PT3S' },
+    { entryId: 'fixture/3', type: 'StopEvent', speakerDisplayName: 'Ada', text: '', timestamp: 'PT4S' },
+  ];
+  const props = { items: entries };
+  let root, command, row, search, scrolls = 0;
+  function attach() {
+    row.setAttribute('aria-setsize', '3');
+    row.__reactFiber$fixture = { return: { memoizedProps: props } };
+    root.append(row.parentElement);
+  }
+  const b = browser({ savedFormats, virtualTime: true, beforeEval(win) {
+    const doc = win.document;
+    root = doc.querySelector('#scrollToTargetTargetedFocusZone');
+    row = root.querySelector('[data-transcript-copy-field]');
+    root.addEventListener('scroll', () => scrolls++);
+    command = doc.createElement('button'); command.id = 'downloadTranscript';
+    command.setAttribute('aria-disabled', String(blocked));
+    search = doc.createElement('input'); search.id = 'transcriptSearchBox';
+    doc.body.prepend(command, search);
+    if (mount) attach();
+  } });
+  t.after(() => b.win.close());
+  return { ...b, entries, props, root, row, command, search, attach, scrolls: () => scrolls };
+}
+
+test('Stream prepares in the background and exports all rows during playback without scroll, requests or storage', async (t) => {
+  const b = streamFixture(t, { mount: false });
+  const video = b.win.document.createElement('video');
+  Object.defineProperty(video, 'paused', { value: false });
+  b.win.document.body.append(video);
+  b.attach(); await b.clock.advance(250);
+  assert.match(b.shadow.querySelector('.status').textContent, /Ready.*3/);
+  assert.equal(b.downloads.length, 0);
+  const result = await exportJson(b);
+  assert.equal(result.source, 'memory'); assert.equal(result.count, 3); assert.equal(result.complete, true);
+  assert.deepEqual(result.entries.map(e => e.text), ['Hello', 'Hello', 'Transcription stopped']);
+  assert.deepEqual(result.entries.map(e => e.position), [1, 2, 3]);
+  assert.equal(result.entries[2].kind, 'event');
+  assert.equal(result.entries[0].endMs, 1000);
+  assert.equal(JSON.parse(Buffer.from(await b.blobs[0].arrayBuffer()).toString('utf8')).count, 3);
+  assert.equal(b.scrolls(), 0); assert.equal(b.getFetchCount(), 0); assert.equal(b.saved.size, 0);
+});
+
+test('memory exports three formats, skips events in VTT and preserves repeated speech', async (t) => {
+  const b = streamFixture(t, { savedFormats: ['txt', 'vtt', 'json'] });
+  b.shadow.querySelector('.export').click(); await b.clock.advance(240);
+  assert.equal(b.blobs.length, 3);
+  assert.match(await b.blobs[0].text(), /Transcription stopped/);
+  const vtt = await b.blobs[1].text();
+  assert.equal(vtt.match(/ --> /g).length, 2);
+  assert.doesNotMatch(vtt, /Transcription stopped/);
+  assert.match(vtt, /00:00:01.000 --> 00:00:01.001/);
+  assert.equal(b.scrolls(), 0);
+});
+
+test('memory export rechecks in-place edits to unmounted rows and React replacements', async (t) => {
+  const b = streamFixture(t);
+  b.entries[1].text = 'Edited';
+  assert.equal((await exportJson(b)).entries[1].text, 'Edited');
+  b.props.items = b.entries.map((e, i) => i === 1 ? { ...e, text: 'Updated' } : e);
+  b.shadow.querySelector('.export').click(); await b.clock.advance(0);
+  assert.equal(JSON.parse(await b.blobs[1].text()).entries[1].text, 'Updated');
+  assert.equal(b.scrolls(), 0);
+});
+
+test('reject ambiguous, incomplete, stale or malformed memory models without automatic scrolling', async (t) => {
+  for (const change of [
+    b => b.entries.pop(),
+    b => { b.entries[1].entryId = b.entries[0].entryId; },
+    b => { b.entries[1].timestamp = 'bad'; },
+    b => { b.entries[1].endTime = 'PT1S'; },
+    b => { b.entries[1].text = ''; },
+    b => { b.entries[1].type = 'Unknown'; },
+    b => { b.entries[0].speakerDisplayName = 'Other'; },
+    b => { b.row.textContent = 'Other'; },
+    b => { b.row.dataset.transcriptEntryId = 'other'; },
+    b => { b.props.entries = [...b.entries]; },
+    b => { b.row.__reactFiber$fixture.return = b.row.__reactFiber$fixture; },
+    b => { b.win.history.pushState({}, '', '?id=another'); },
+  ]) {
+    const b = streamFixture(t);
+    change(b);
+    b.shadow.querySelector('.export').click(); await b.clock.advance(0);
+    assert.equal(b.downloads.length, 0, String(change));
+    assert.equal(b.scrolls(), 0);
+    assert.equal(b.shadow.querySelector('.scroll-export').hidden, false, String(change));
+  }
+});
+
+test('Stream honors explicit scrolling only when requested and retains the native fallback', async (t) => {
+  const b = streamFixture(t, { mount: false });
+  b.shadow.querySelector('.export').click(); await b.clock.advance(0);
+  assert.equal(b.scrolls(), 0);
+  b.shadow.querySelector('.scroll-export').click(); await b.clock.advance(360);
+  assert.equal(JSON.parse(await b.blobs[0].text()).source, 'dom');
+  assert.ok(b.scrolls() > 0);
+  const c = streamFixture(t, { mount: false });
+  await c.capture(nativePayload);
+  assert.equal((await exportJson(c)).source, 'native');
+  assert.equal(c.scrolls(), 0);
+});
+
+test('a readable panel formats its loaded rows locally even when native file download is unavailable', async (t) => {
+  const b = streamFixture(t, { blocked: true });
+  const button = b.shadow.querySelector('.export');
+  assert.equal(button.disabled, false);
+  assert.match(b.shadow.querySelector('.status').textContent, /Ready/);
+  const result = await exportJson(b);
+  assert.equal(result.source, 'memory');
+  assert.equal(result.count, 3);
+  assert.equal(b.command.getAttribute('aria-disabled'), 'true');
+  assert.equal(b.getFetchCount(), 0);
+  assert.equal(b.scrolls(), 0);
+});
+
+test('local-only mode never fetches an earlier file URL or follows native pagination', async (t) => {
+  for (const payload of [metadataPayload, { ...nativePayload, nextLink: pageTwoUrl }]) {
+    const b = streamFixture(t, { mount: false });
+    await b.capture(payload);
+    b.command.disabled = true;
+    const before = b.getFetchCount();
+    b.shadow.querySelector('.export').click(); await b.clock.advance(0);
+    assert.equal(b.getFetchCount(), before); assert.equal(b.scrolls(), 0);
+    assert.equal(b.downloads.length, 0);
+    assert.equal(b.shadow.querySelector('.scroll-export').hidden, false);
+    b.shadow.querySelector('.scroll-export').click(); await b.clock.advance(360);
+    assert.equal(JSON.parse(await b.blobs[0].text()).source, 'dom');
+    assert.equal(b.getFetchCount(), before);
+  }
+});
+
+test('closing the readable panel discards prepared data and does not fetch a file', async (t) => {
+  const b = streamFixture(t, { blocked: true });
+  b.root.hidden = true;
+  b.shadow.querySelector('.export').click(); await b.clock.advance(250);
+  assert.equal(b.downloads.length, 0); assert.equal(b.getFetchCount(), 0);
+  assert.match(b.shadow.querySelector('.status').textContent, /No transcript/);
+});
+
+test('stop pending memory files on cancellation, navigation or model change', async (t) => {
+  for (const change of [
+    b => b.shadow.querySelector('.cancel').click(),
+    b => { b.win.document.title = 'Other meeting'; },
+    b => { b.root.hidden = true; },
+    b => { b.entries[1].text = 'Changed'; },
+    b => { b.root.remove(); },
+  ]) {
+    const b = streamFixture(t, { savedFormats: ['txt', 'vtt', 'json'] });
+    b.shadow.querySelector('.export').click(); await b.clock.advance(40);
+    assert.equal(b.downloads.length, 1);
+    change(b); await b.clock.advance(250);
+    assert.equal(b.downloads.length, 1, String(change));
+    assert.equal(b.scrolls(), 0);
+  }
+});
+
+test('search suspends memory preparation and clearing the filter restores readiness', async (t) => {
+  const b = streamFixture(t);
+  b.search.value = 'test'; b.search.dispatchEvent(new b.win.Event('input', { bubbles: true }));
+  await b.clock.advance(250);
+  assert.doesNotMatch(b.shadow.querySelector('.status').textContent, /Ready/);
+  b.shadow.querySelector('.export').click(); await b.clock.advance(0);
+  assert.equal(b.downloads.length, 0);
+  b.search.value = ''; b.search.dispatchEvent(new b.win.Event('input', { bubbles: true }));
+  await b.clock.advance(250);
+  assert.match(b.shadow.querySelector('.status').textContent, /Ready/);
+});
+
+test('Stream prepares a readable side panel without a native file command', async (t) => {
+  const b = streamFixture(t);
+  b.command.remove();
+  b.win.document.body.setAttribute('role', 'complementary');
+  b.win.history.pushState({}, '', '?id=next');
+  b.props.items = [...b.entries];
+  await b.clock.advance(250);
+  assert.match(b.shadow.querySelector('.status').textContent, /Ready/);
+  assert.equal(b.shadow.querySelector('.export').disabled, false);
+  assert.equal((await exportJson(b)).source, 'memory');
+});
+
+test('React alternate uses the committed transcript, including edits to nonvisible rows', async (t) => {
+  const b = streamFixture(t);
+  const propsNode = b.row.__reactFiber$fixture.return;
+  const current = {};
+  propsNode.return = { stateNode: { current }, alternate: current };
+  propsNode.alternate = { memoizedProps: { entries: b.entries.map((e, i) => i === 1 ? { ...e, text: 'Current' } : e) } };
+  assert.equal((await exportJson(b)).entries[1].text, 'Current');
+});

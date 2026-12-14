@@ -1,6 +1,6 @@
 ## 简介
 
-采用 **Microsoft Fluent 2** 微软审美风格的浮动工具栏，将你有权查看的 Microsoft Teams 或 SharePoint Stream 会议文字记录导出为 **TXT**、**WebVTT** 或 **JSON**，即使页面没有提供下载按钮。
+将获准保存的 Teams 文字记录导出为 TXT、VTT 或 JSON。支持在 Stream 面板免滚动准备。
 
 ![Teams 会议文字记录导出器交互演示](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
 
@@ -21,7 +21,7 @@
 
 ## 完整性与格式说明
 
-- 优先读取 Teams 原生结构化转录数据以获得精确发言人与时间轴；不可用时自动滚动采集页面虚拟列表，按稳定条目 ID 去重（保留重复发言）、核验总数与连续序号、缺漏慢速重试，并自动恢复滚动位置。
+- 在支持的 Stream 面板打开文字记录，脚本会在内存中核验数据，无需滚动。点击导出时重新检查当前记录。原生下载不可用时，仅在本地整理已打开的转录面板内容。必要时可暂停播放，再选择**滚动采集**。
 - 支持原生 JSON 与 WebVTT（`text/vtt`），分页响应会自动拼接，校验 HTTPS 与主机范围、防止循环，最多 50 页；长请求分阶段计时，临时失败最多重试三次。
 - DOM 扫描在后台标签页暂停，回到前台后继续；浏览器支持时申请 Screen Wake Lock。若完整性检查失败但已收集到内容，可显式导出带 `-partial` 后缀的不完整文件；取消、切换会议、搜索未清空或视频播放中的错误不会开放部分导出。
 - 若页面未提供总数，状态栏与文件名会明确标注 `unverified`（完整性未核验）。

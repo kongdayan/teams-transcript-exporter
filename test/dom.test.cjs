@@ -321,3 +321,25 @@ test('hidden waits suspend finite scan passes until visibility returns', async (
   });
   assert.ok(options.now() > 1200000);
 });
+
+function legacyScroller(t, label) {
+  const dom = new JSDOM('<div><div role="group"><div role="listitem" aria-posinset="1" aria-setsize="1">Hello</div></div></div>', { pretendToBeVisual: true });
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  doc.querySelector('[role="group"]').setAttribute('aria-label', label);
+  Object.defineProperties(doc.body.firstElementChild, { clientHeight: { value: 100 }, scrollHeight: { value: 200 } });
+  return doc;
+}
+
+test('legacy ARIA-only transcript rows are discoverable by position and group time', async (t) => {
+  const doc = legacyScroller(t, 'Ada 00:04');
+  const result = await exporter.collectTranscriptFromDom(doc, null, { wait: async () => {} });
+  assert.equal(result.complete, true);
+  assert.equal(result.entries[0].speaker, 'Ada');
+  assert.equal(result.entries[0].startMs, 4000);
+});
+
+test('an unrelated ARIA list with positions but no timing is not a transcript', async (t) => {
+  const doc = legacyScroller(t, 'Participants');
+  await assert.rejects(exporter.collectTranscriptFromDom(doc, null), /No transcript/);
+});

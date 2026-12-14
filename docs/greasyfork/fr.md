@@ -1,6 +1,6 @@
 ## Résumé
 
-Exportez les transcriptions de réunions Microsoft Teams et SharePoint Stream en **TXT**, **WebVTT** ou **JSON** via une barre flottante **Microsoft Fluent 2**, même lorsque le bouton de téléchargement intégré est indisponible.
+Exportez les transcriptions Teams autorisées en TXT, VTT ou JSON. Préparation sans défilement sur Stream.
 
 - **Interface Fluent 2 / Teams** : Barre acrylique translucide, adaptation automatique au thème clair/sombre, barre de progression en direct et mode pastille réduite en un clic.
 - **6 langues intégrées** : Détection automatique de la langue de la page ou du navigateur (**English, 简体中文, Français, Deutsch, 한국어, 日本語**), sans sélecteur manuel.
@@ -16,7 +16,7 @@ Exportez les transcriptions de réunions Microsoft Teams et SharePoint Stream en
 
 ## Intégralité et formats
 
-- Privilégie les données structurées natives de Teams ; en cas d'indisponibilité, bascule automatiquement sur le défilement de la liste virtuelle avec identifiants stables, vérification du total et de la continuité, nouvelle passe lente en cas de trous et restauration du défilement.
+- Dans les volets Stream compatibles, ouvrez la transcription pour la préparer en mémoire sans défilement. Les données sont revérifiées avant l’export. Si le téléchargement natif est indisponible, seul le volet visible est utilisé. Si nécessaire, mettez en pause et choisissez **Collecter par défilement**.
 - Prend en charge JSON et WebVTT (`text/vtt`) natifs et fusionne les pages automatiquement : contrôle HTTPS/hôte, détection des boucles et limite de 50 pages. Les requêtes longues utilisent des délais par étape et jusqu’à trois nouvelles tentatives en cas d’erreur temporaire.
 - La collecte DOM est suspendue dans les onglets masqués et reprend au premier plan, avec Screen Wake Lock si disponible. Si la vérification échoue après la collecte d’entrées, un export incomplet explicite avec suffixe `-partial` est proposé ; pas après une annulation, un changement de réunion, une recherche active ou une vidéo en lecture.
 - Si le total n'est pas fourni par la page, l'export est explicitement marqué `unverified`.

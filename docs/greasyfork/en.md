@@ -1,6 +1,6 @@
 ## Summary
 
-Export Microsoft Teams and SharePoint Stream meeting transcripts as **TXT**, **WebVTT**, or **JSON** with a clean **Microsoft Fluent 2** floating toolbar — even when the built-in download button is unavailable.
+Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Stream transcripts without scrolling.
 
 ![Teams Transcript Exporter Interactive Demo](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
 
@@ -21,7 +21,7 @@ Export Microsoft Teams and SharePoint Stream meeting transcripts as **TXT**, **W
 
 ## Completeness & Formats
 
-- Prefers Teams' native structured transcript data for exact speakers and ISO 8601 timestamps; automatically falls back to virtual-list scrolling with stable entry IDs (preserving repeated speech), total and contiguous-position checks, retry passes, and scroll restoration.
+- On supported Stream panels, open Transcript to prepare a verified copy in memory without scrolling. Export checks the current rows again. If native download is unavailable, only the readable panel is used. If needed, choose **Collect by scrolling** after pausing playback.
 - Native JSON and WebVTT (`text/vtt`) are supported; paginated responses are automatically merged with HTTPS/host checks, loop protection, and a 50-page limit. Long requests use staged timeouts and up to three transient retries.
 - DOM scanning pauses while the tab is hidden, resumes in the foreground, and requests a Screen Wake Lock where supported. Completeness failures after collecting entries offer an explicit incomplete export with a `-partial` filename; cancellation, meeting changes, active search, and playing video do not enable it.
 - When a page does not expose a total count, exports are explicitly marked `unverified` in the status bar and filename.

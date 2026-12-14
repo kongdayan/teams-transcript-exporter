@@ -6,13 +6,13 @@
 // @name:ko      Teams 회의 대본 내보내기
 // @name:ja      Teams 会議トランスクリプトエクスポーター
 // @namespace    https://github.com/kongdayan/teams-transcript-exporter
-// @version      2.4.0
-// @description  Export Microsoft Teams meeting transcripts as TXT, VTT, or JSON with a Fluent UI, even when the built-in download option is unavailable.
-// @description:zh-CN 使用 Microsoft Fluent 风格界面将 Microsoft Teams 会议文字记录导出为 TXT、VTT 或 JSON，即使页面没有提供下载按钮。
-// @description:fr Exportez les transcriptions de réunions Microsoft Teams en TXT, VTT ou JSON avec une interface Fluent, même sans bouton de téléchargement intégré.
-// @description:de Exportieren Sie Microsoft Teams-Besprechungstranskripte im Fluent-Design als TXT, VTT oder JSON, auch ohne integrierte Download-Option.
-// @description:ko 기본 다운로드 버튼이 없을 때도 Fluent UI로 Microsoft Teams 회의 대본을 TXT, VTT 또는 JSON으로 내보냅니다.
-// @description:ja ダウンロードボタンがない場合でも、Fluent UIでMicrosoft Teams会議のトランスクリプトをTXT、VTT、またはJSONでエクスポートします。
+// @version      2.5.1
+// @description  Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Stream transcripts without scrolling.
+// @description:zh-CN 将获准保存的 Teams 文字记录导出为 TXT、VTT 或 JSON。支持在 Stream 面板免滚动准备。
+// @description:fr Exportez les transcriptions Teams autorisées en TXT, VTT ou JSON. Préparation sans défilement sur Stream.
+// @description:de Erlaubte Teams-Transkripte als TXT, VTT oder JSON exportieren. Vorbereitung in Stream ohne Scrollen.
+// @description:ko 저장이 허용된 Teams 대본을 TXT, VTT 또는 JSON으로 내보냅니다. 지원되는 Stream에서는 스크롤 없이 준비합니다.
+// @description:ja 保存が許可された Teams の文字起こしを TXT、VTT、JSON で出力します。対応する Stream ではスクロールせずに準備できます。
 // @author       wild goose
 // @license      MIT
 // @homepageURL  https://github.com/kongdayan/teams-transcript-exporter

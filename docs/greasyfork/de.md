@@ -1,6 +1,6 @@
 ## Überblick
 
-Exportieren Sie Besprechungstranskripte aus Microsoft Teams und SharePoint Stream als **TXT**, **WebVTT** oder **JSON** über eine elegante **Microsoft Fluent 2**-Symbolleiste — selbst wenn die integrierte Download-Schaltfläche nicht verfügbar ist.
+Erlaubte Teams-Transkripte als TXT, VTT oder JSON exportieren. Vorbereitung in Stream ohne Scrollen.
 
 - **Fluent 2 / Teams-Design**: Transluzente Acryl-Leiste, automatischer Hell-/Dunkelmodus, Live-Fortschrittsbalken und Ein-Klick-Minimierung.
 - **6 Sprachen integriert**: Automatische Erkennung der Seiten- oder Browsersprache für **English, 简体中文, Français, Deutsch, 한국어, 日本語**, ohne manuelle Sprachauswahl.
@@ -16,7 +16,7 @@ Exportieren Sie Besprechungstranskripte aus Microsoft Teams und SharePoint Strea
 
 ## Vollständigkeit & Formate
 
-- Bevorzugt die nativen strukturierten Transkriptdaten von Teams; fällt andernfalls automatisch auf virtuelles Scrollen mit stabilen Eintrags-IDs, Vollständigkeits- und Reihenfolgeprüfung, langsamem Wiederholungsdurchlauf und Wiederherstellung der Scrollposition zurück.
+- In unterstützten Stream-Ansichten wird das geöffnete Transkript ohne Scrollen im Speicher vorbereitet und vor dem Export erneut geprüft. Bei deaktiviertem Transkriptdownload wird nur der lesbare Bereich lokal verarbeitet. Bei Bedarf pausieren und **Durch Scrollen erfassen** wählen.
 - Unterstützt natives JSON und WebVTT (`text/vtt`) und führt bis zu 50 Seiten automatisch zusammen, mit HTTPS-/Hostprüfung und Schleifenerkennung. Lange Anfragen nutzen getrennte Zeitlimits und bis zu drei Wiederholungen bei vorübergehenden Fehlern.
 - Die DOM-Erfassung pausiert in ausgeblendeten Tabs und läuft im Vordergrund weiter, mit Screen Wake Lock, falls verfügbar. Scheitert die Vollständigkeitsprüfung nach der Erfassung von Einträgen, ist ein ausdrücklich unvollständiger Export mit `-partial` möglich; nicht nach Abbruch, Besprechungswechsel, aktiver Suche oder laufender Videowiedergabe.
 - Liefert die Seite keine Gesamtzahl, wird der Export ausdrücklich als `unverified` gekennzeichnet.
