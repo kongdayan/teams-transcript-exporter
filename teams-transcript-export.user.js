@@ -6,13 +6,13 @@
 // @name:ko      Teams 회의 대본 내보내기
 // @name:ja      Teams 会議トランスクリプトエクスポーター
 // @namespace    https://github.com/kongdayan/teams-transcript-exporter
-// @version      2.4.0
-// @description  Export Microsoft Teams meeting transcripts as TXT, VTT, or JSON with a Fluent UI, even when the built-in download option is unavailable.
-// @description:zh-CN 使用 Microsoft Fluent 风格界面将 Microsoft Teams 会议文字记录导出为 TXT、VTT 或 JSON，即使页面没有提供下载按钮。
-// @description:fr Exportez les transcriptions de réunions Microsoft Teams en TXT, VTT ou JSON avec une interface Fluent, même sans bouton de téléchargement intégré.
-// @description:de Exportieren Sie Microsoft Teams-Besprechungstranskripte im Fluent-Design als TXT, VTT oder JSON, auch ohne integrierte Download-Option.
-// @description:ko 기본 다운로드 버튼이 없을 때도 Fluent UI로 Microsoft Teams 회의 대본을 TXT, VTT 또는 JSON으로 내보냅니다.
-// @description:ja ダウンロードボタンがない場合でも、Fluent UIでMicrosoft Teams会議のトランスクリプトをTXT、VTT、またはJSONでエクスポートします。
+// @version      2.5.0
+// @description  Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Stream transcripts without scrolling.
+// @description:zh-CN 将获准保存的 Teams 文字记录导出为 TXT、VTT 或 JSON。支持在 Stream 面板免滚动准备。
+// @description:fr Exportez les transcriptions Teams autorisées en TXT, VTT ou JSON. Préparation sans défilement sur Stream.
+// @description:de Erlaubte Teams-Transkripte als TXT, VTT oder JSON exportieren. Vorbereitung in Stream ohne Scrollen.
+// @description:ko 저장이 허용된 Teams 대본을 TXT, VTT 또는 JSON으로 내보냅니다. 지원되는 Stream에서는 스크롤 없이 준비합니다.
+// @description:ja 保存が許可された Teams の文字起こしを TXT、VTT、JSON で出力します。対応する Stream ではスクロールせずに準備できます。
 // @author       wild goose
 // @license      MIT
 // @homepageURL  https://github.com/kongdayan/teams-transcript-exporter
@@ -63,6 +63,12 @@
       collapseTitle: 'Minimize exporter toolbar',
       expandTitle: 'Open Teams Transcript Exporter',
       collecting: 'Collecting… {count}',
+      ready: 'Ready · {count} entries verified',
+      restricted: 'Transcript download unavailable.',
+      started: 'Transcription started',
+      stopped: 'Transcription stopped',
+      scrollAction: 'Collect by scrolling',
+      scrollHint: 'No verified source. Pause playback to collect by scrolling.',
       exported: 'Exported {count} entries',
       unknownSpeaker: 'Unknown speaker',
       noTranscript: 'No transcript was found. Open the meeting recap and load the Transcript tab first.',
@@ -92,6 +98,12 @@
       collapseTitle: '最小化导出工具栏',
       expandTitle: '展开 Teams 会议文字记录导出器',
       collecting: '正在收集… {count}',
+      ready: '已就绪 · 已核验 {count} 条',
+      restricted: '此页面暂不允许下载文字记录。',
+      started: '转录已开始',
+      stopped: '转录已停止',
+      scrollAction: '滚动采集',
+      scrollHint: '未找到可核验的完整数据。暂停播放后可选择滚动采集。',
       exported: '已导出 {count} 条',
       unknownSpeaker: '未知发言人',
       noTranscript: '未找到文字记录。请先打开会议回顾并加载“文字记录”选项卡。',
@@ -121,6 +133,12 @@
       collapseTitle: 'Réduire la barre d’exportation',
       expandTitle: 'Ouvrir l’exportateur de transcription Teams',
       collecting: 'Collecte… {count}',
+      ready: 'Prêt · {count} entrées vérifiées',
+      restricted: 'Téléchargement de la transcription indisponible.',
+      started: 'Transcription démarrée',
+      stopped: 'Transcription arrêtée',
+      scrollAction: 'Collecter par défilement',
+      scrollHint: 'Source non vérifiée. Mettez en pause pour collecter par défilement.',
       exported: '{count} entrées exportées',
       unknownSpeaker: 'Intervenant inconnu',
       noTranscript: 'Aucune transcription trouvée. Ouvrez d’abord le récapitulatif et l’onglet Transcription.',
@@ -150,6 +168,12 @@
       collapseTitle: 'Exportleiste minimieren',
       expandTitle: 'Teams-Transkript-Exporter öffnen',
       collecting: 'Sammle… {count}',
+      ready: 'Bereit · {count} Einträge geprüft',
+      restricted: 'Transkriptdownload nicht verfügbar.',
+      started: 'Transkription gestartet',
+      stopped: 'Transkription beendet',
+      scrollAction: 'Durch Scrollen erfassen',
+      scrollHint: 'Keine geprüfte Quelle. Wiedergabe zum Scrollen pausieren.',
       exported: '{count} Einträge exportiert',
       unknownSpeaker: 'Unbekannter Sprecher',
       noTranscript: 'Kein Transkript gefunden. Öffnen Sie zuerst die Besprechungszusammenfassung und den Tab „Transkript“.',
@@ -179,6 +203,12 @@
       collapseTitle: '도구 모음 최소화',
       expandTitle: 'Teams 회의 대본 내보내기 열기',
       collecting: '수집 중… {count}',
+      ready: '준비 완료 · {count}개 확인됨',
+      restricted: '대본을 다운로드할 수 없습니다.',
+      started: '대화 기록 시작',
+      stopped: '대화 기록 중지',
+      scrollAction: '스크롤로 수집',
+      scrollHint: '확인된 데이터가 없습니다. 재생을 일시 중지한 후 스크롤로 수집하세요.',
       exported: '{count}개 항목 내보냄',
       unknownSpeaker: '알 수 없는 화자',
       noTranscript: '대본을 찾을 수 없습니다. 먼저 회의 요약에서 대본 탭을 열어 주세요.',
@@ -208,6 +238,12 @@
       collapseTitle: 'ツールバーを最小化',
       expandTitle: 'Teams 会議トランスクリプトエクスポーターを開く',
       collecting: '収集中… {count}',
+      ready: '準備完了 · {count} 件を確認済み',
+      restricted: 'トランスクリプトをダウンロードできません。',
+      started: '文字起こしを開始しました',
+      stopped: '文字起こしを停止しました',
+      scrollAction: 'スクロールして収集',
+      scrollHint: '確認済みのデータがありません。再生を一時停止してスクロールで収集できます。',
       exported: '{count} 件をエクスポートしました',
       unknownSpeaker: '不明な話者',
       noTranscript: 'トランスクリプトが見つかりません。先に会議の要約で「トランスクリプト」タブを開いてください。',
@@ -231,6 +267,10 @@
 
   const state = {
     transcriptUrl: '',
+    prepared: null,
+    streamSeen: false,
+    streamDirty: true,
+    modelContexts: new WeakMap(),
     nativePayload: null,
     nativePayloadUrl: '',
     partialExport: null,
@@ -432,7 +472,7 @@
     const primary = doc.querySelector(SCROLLER_SELECTOR); if (primary) return primary;
     let current = doc.querySelector('[data-tid*="transcript" i], [aria-label*="transcript" i], [aria-label*="transcription" i], [aria-label*="transkript" i], [aria-label*="文字记录"], [aria-label*="文字記錄"], [aria-label*="대화 내용"], [aria-label*="대본"], [aria-label*="トランスクリプト"]');
     while (current && current !== doc.body) { if (isScrollable(current)) return current; current = current.parentElement; }
-    current = doc.querySelector('[role="group"] [role="listitem"]')?.closest('[role="group"]')?.parentElement;
+    current = doc.querySelector('[data-transcript-entry-id], [data-transcript-copy-field="text"]')?.parentElement;
     while (current && current !== doc.body) { if (isScrollable(current)) return current; current = current.parentElement; }
     return null;
   }
@@ -491,6 +531,12 @@
   function syncContext() {
     const context = pageContext();
     if (state.context !== context) {
+      state.prepared = null;
+      if (state.context.split('\n')[0] !== document.location.href) state.streamSeen = false;
+      if (state.ui) {
+        state.ui.scrollButton.hidden = true;
+        if (state.ui.status.dataset.state !== 'error') setStatus(state.ui, '');
+      }
       state.context = context; state.nativePayload = null; state.nativePayloadUrl = ''; state.transcriptUrl = ''; clearPartialExport();
     }
     return context;
@@ -649,7 +695,7 @@
     return cleanText(value).replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-').replace(/[. ]+$/g, '').slice(0, 100) || 'teams-transcript';
   }
   function downloadFile(filename, content, mimeType) {
-    const url = URL.createObjectURL(new Blob(['\uFEFF', content], { type: `${mimeType};charset=utf-8` }));
+    const url = URL.createObjectURL(new Blob(mimeType === 'application/json' ? [content] : ['\uFEFF', content], { type: `${mimeType};charset=utf-8` }));
     const link = document.createElement('a'); link.href = url; link.download = filename; link.style.display = 'none';
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
@@ -686,7 +732,7 @@
       ]);
     } finally { clearTimeout(timer); controller.signal.removeEventListener('abort', abort); }
   }
-  async function waitForRetry(ms, signal) {
+  async function abortableDelay(ms, signal) {
     let timer; let abort;
     try {
       await new Promise((resolve, reject) => {
@@ -740,7 +786,7 @@
       if (signal?.aborted) throw cancelledError();
       const retryable = failure.retryable ?? ['TimeoutError', 'AbortError', 'TypeError', 'NetworkError'].includes(failure.name);
       if (!retryable || attempt >= 3) throw failure;
-      await waitForRetry(retryDelay, signal);
+      await abortableDelay(retryDelay, signal);
     }
   }
   function findNextLink(payload) {
@@ -760,9 +806,127 @@
       (url.hostname !== current.hostname && !trusted.test(url.hostname))) throw new Error(t('fetchFailed'));
     url.hash = ''; return url.href;
   }
-  async function loadEntries(onProgress, signal, onVisibilityChange) {
+  // Stream's transcript command is separate from the recording download command.
+  function streamCommand() { return document.getElementById('downloadTranscript'); }
+  function downloadBlocked() {
+    const command = streamCommand();
+    if (command || (/\/stream\.aspx$/i.test(document.location.pathname) &&
+        document.querySelector('[role="complementary"] ' + SCROLLER_SELECTOR))) state.streamSeen = true;
+    return state.streamSeen && (!command || command.matches(':disabled, [aria-disabled="true"], [disabled]'));
+  }
+  function assertDownloadAllowed() {
+    if (downloadBlocked()) throw new Error(t('restricted'));
+  }
+
+  // Inspect only the mounted transcript row's ancestors. React's internal layout
+  // is optional, and a sandboxed userscript can see a different DOM wrapper.
+  function streamModel(scroller, expected) {
+    const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+    const root = page.document.querySelector(SCROLLER_SELECTOR);
+    if (!root || root.id !== scroller.id) return null;
+    const row = root.querySelector('[data-transcript-copy-field="text"][data-transcript-entry-id]');
+    if (!row) return null;
+    const key = Object.keys(row).find((name) => name.startsWith('__reactFiber$') || name.startsWith('__reactInternalInstance$'));
+    if (!key) return null;
+    const path = [];
+    let fiber = row[key];
+    while (fiber && path.length < 100) { path.push(fiber); fiber = fiber.return; }
+    if (fiber) return null;
+    const top = path[path.length - 1];
+    const current = top?.stateNode?.current;
+    const alternate = current && current !== top;
+    if (alternate && top.alternate !== current) return null;
+    const candidates = new Set();
+    for (const node of path) {
+      const props = (alternate ? node.alternate : node)?.memoizedProps;
+      for (const items of [props?.items, props?.entries]) {
+        if (Array.isArray(items) && items.length === expected && items[0]?.entryId) candidates.add(items);
+      }
+    }
+    return candidates.size === 1 ? candidates.values().next().value : null;
+  }
+
+  function normalizeStreamModel(model) {
+    const entries = []; const ids = new Set(); const snapshot = [];
+    for (let index = 0; index < model.length; index++) {
+      const item = model[index];
+      const id = item?.entryId;
+      if (typeof id !== 'string' || !id.trim() || ids.has(id)) return null;
+      ids.add(id);
+      snapshot.push({ id, type: item.type, timestamp: item.timestamp, endTime: item.endTime,
+        speaker: item.speakerDisplayName, text: item.text });
+      const event = item.type === 'StartEvent' || item.type === 'StopEvent';
+      if (!event && item.type !== 'Text') return null;
+      const startMs = parseIsoDuration(item.timestamp);
+      const endMs = parseIsoDuration(item.endTime);
+      if (startMs === null || (index && startMs < entries[index - 1].startMs) ||
+          (!event && (endMs === null || endMs < startMs))) return null;
+      const text = cleanText(item.text);
+      if (!event && !text) return null;
+      entries.push({ index, position: index + 1, id, kind: event ? 'event' : 'speech',
+        speaker: cleanText(item.speakerDisplayName), text: text || t(item.type === 'StartEvent' ? 'started' : 'stopped'),
+        startMs, endMs, time: formatTimestamp(startMs) });
+    }
+    return { entries, snapshot };
+  }
+
+  function unchangedModel(snapshot, model) {
+    return snapshot.length === model.length && snapshot.every((saved, i) => {
+      const item = model[i];
+      return item && saved.id === item.entryId && saved.type === item.type && saved.timestamp === item.timestamp &&
+        saved.endTime === item.endTime && saved.speaker === item.speakerDisplayName && saved.text === item.text;
+    });
+  }
+
+  function matchesStreamRows(entries, visible) {
+    let speech = false;
+    for (const row of visible) {
+      const entry = entries[row.position - 1];
+      if (row.total !== entries.length || !entry || entry.id !== row.id || entry.kind !== row.kind) return false;
+      if (entry.kind === 'event') continue;
+      speech = true;
+      if (entry.text !== row.text || entry.speaker !== row.speaker || row.startMs === null ||
+          Math.abs(entry.startMs - row.startMs) > 1000) return false;
+    }
+    return speech;
+  }
+
+  function prepareStream(scroller, recheck = false) {
+    const previous = state.prepared;
+    state.prepared = null;
+    if (!scroller?.matches(SCROLLER_SELECTOR) || !streamCommand() || downloadBlocked()) return null;
+    try {
+      assertUnfiltered(document, scroller);
+      const first = scroller.querySelector('[data-transcript-copy-field="text"][data-transcript-entry-id]');
+      const expected = positiveInteger(first?.getAttribute('aria-setsize'));
+      if (!expected) return null;
+      const model = streamModel(scroller, expected);
+      if (!model) return null;
+      // A route change can arrive before React swaps the old panel.
+      const owner = state.modelContexts.get(model);
+      if (owner && owner !== document.location.href) return null;
+      state.modelContexts.set(model, document.location.href);
+      const visible = parseVisibleEntries(document, scroller);
+      if (previous?.scroller === scroller && previous.models.has(model) &&
+          (!recheck || unchangedModel(previous.snapshot, model)) && matchesStreamRows(previous.result.entries, visible)) {
+        state.prepared = previous;
+        return previous.result;
+      }
+      const normalized = normalizeStreamModel(model);
+      if (!normalized || !matchesStreamRows(normalized.entries, visible)) return null;
+      const result = { entries: normalized.entries, source: 'memory', complete: true, expectedCount: expected };
+      state.prepared = { scroller, models: new WeakSet([model]), snapshot: normalized.snapshot, result };
+      return result;
+    } catch (_) { return null; } // Unsupported page wrapper or a changing component tree.
+  }
+
+  async function loadEntries(onProgress, signal, onVisibilityChange, allowScroll) {
     const context = syncContext(); const scroller = findScroller(document);
     assertUnfiltered(document, scroller);
+    assertDownloadAllowed();
+    const prepared = prepareStream(scroller, true);
+    if (prepared) return prepared;
+    if (allowScroll) return collectTranscriptFromDom(document, onProgress, { signal, onVisibilityChange });
     let payload = state.nativePayload; let payloadUrl = state.nativePayloadUrl || state.transcriptUrl;
     if (!payload && state.transcriptUrl && state.pageFetch) {
       try { payload = await fetchTranscriptPayload(state.transcriptUrl, signal); payloadUrl = state.transcriptUrl; }
@@ -770,6 +934,7 @@
     }
     const check = () => {
       if (signal?.aborted) throw cancelledError();
+      assertDownloadAllowed();
       if (pageContext() !== context || findScroller(document) !== scroller) throw new Error(t('switched'));
       assertUnfiltered(document, scroller);
     };
@@ -807,6 +972,8 @@
         }
       } catch (_) { check(); /* An incomplete page chain must pass the independent DOM checks. */ }
     }
+    assertDownloadAllowed();
+    if (streamCommand()) return prepareStream(scroller, true);
     return collectTranscriptFromDom(document, onProgress, { signal, onVisibilityChange });
   }
 
@@ -862,6 +1029,7 @@
   function exportPartialTranscript() {
     const ui = state.ui; const pending = state.partialExport;
     if (!ui || ui.busy || !pending) return;
+    if (downloadBlocked()) { clearPartialExport(); setStatus(ui, t('restricted'), 'warn'); return; }
     if (pageContext() !== pending.context) {
       clearPartialExport(); setStatus(ui, t('switched'), 'error'); return;
     }
@@ -871,6 +1039,7 @@
       const files = buildExportFiles(pending.result, normalizeExportFormats(state.exportFormats), basename, t('unknownSpeaker'));
       for (const file of files) {
         if (pageContext() !== pending.context) throw new Error(t('switched'));
+        assertDownloadAllowed();
         downloadFile(file.filename, file.content, file.mimeType);
       }
       setStatus(ui, t('partialExported', { count: pending.result.entries.length, total: pending.result.expectedCount || '?' }), 'warn');
@@ -878,10 +1047,11 @@
     } catch (error) { setStatus(ui, t('exportFailed', { message: error.message }), 'error'); }
     finally { ui.partialButton.disabled = false; }
   }
-  async function exportTranscript() {
+  async function exportTranscript(allowScroll = false) {
     const ui = ensureUi(); if (!ui || ui.busy) return;
     const formats = normalizeExportFormats(state.exportFormats); const context = syncContext();
     clearPartialExport();
+    ui.scrollButton.hidden = true;
     ui.busy = true;
     ui.panel.dataset.busy = 'true';
     ui.exportButton.disabled = true;
@@ -904,15 +1074,23 @@
       }, state.controller.signal, (hidden) => {
         if (hidden) setStatus(ui, t('backgroundCollection'), 'warn');
         else setStatus(ui, t('collecting', { count: '…' }), 'busy');
-      });
+      }, allowScroll);
       if (state.controller.signal.aborted) throw new Error(t('cancelled'));
       if (pageContext() !== context) throw new Error(t('switched'));
+      if (!result) {
+        ui.scrollButton.hidden = false; setStatus(ui, t('scrollHint'), 'warn'); return;
+      }
       if (!result.entries.length) throw new Error(t('noTranscript'));
       const basename = `${meetingTitle()}-${new Date().toISOString().replace(/[:.]/g, '-')}${result.complete ? '' : '-unverified'}`;
       const unknown = t('unknownSpeaker');
       const files = buildExportFiles(result, formats, basename, unknown);
       for (let i = 0; i < files.length; i++) {
-        if (i > 0) await sleep(120);
+        if (i > 0) await abortableDelay(120, state.controller.signal);
+        if (state.controller.signal.aborted) throw cancelledError();
+        if (pageContext() !== context) throw new Error(t('switched'));
+        assertDownloadAllowed();
+        if (result.source === 'memory' && (state.prepared?.result !== result ||
+            (i > 0 && prepareStream(findScroller(document), true) !== result))) throw new Error(t('switched'));
         downloadFile(files[i].filename, files[i].content, files[i].mimeType);
       }
       const count = formats.length === 1 && formats[0] === 'vtt'
@@ -931,7 +1109,8 @@
       try { await wakeLock?.release(); } catch (_) { /* optional browser feature */ }
       ui.busy = false;
       ui.panel.dataset.busy = 'false';
-      ui.exportButton.disabled = false;
+      ui.exportButton.disabled = downloadBlocked();
+      if (ui.exportButton.disabled) setStatus(ui, t('restricted'), 'warn');
       ui.formatButtons.forEach((button) => { button.disabled = false; });
       ui.cancelButton.hidden = true;
       ui.exportLabel.textContent = t('export');
@@ -1042,6 +1221,7 @@
     ui.exportButton.setAttribute('aria-label', ui.exportButton.title);
     ui.cancelButton.textContent = t('cancel');
     ui.partialButton.textContent = t('exportPartial');
+    ui.scrollButton.textContent = t('scrollAction');
     ui.formatGroup.title = t('formatTitle');
     ui.formatGroup.setAttribute('aria-label', ui.formatGroup.title);
     ui.dragHandle.title = t('dragTitle');
@@ -1233,11 +1413,12 @@
         }
         .export:hover:not(:disabled) { background: var(--brand-hover); }
         .export:active:not(:disabled) { background: var(--brand-active); transform: scale(0.98); }
-        .export:disabled { cursor: wait; opacity: 0.82; }
+        .export:disabled { cursor: not-allowed; opacity: 0.65; }
+        .panel[data-busy="true"] .export:disabled { cursor: wait; opacity: 0.82; }
         .spinner { display: none; }
         .panel[data-busy="true"] .spinner { display: inline-flex; animation: spin 0.85s linear infinite; }
         .panel[data-busy="true"] .download-icon { display: none; }
-        .cancel, .partial-export {
+        .cancel, .collection-action {
           padding: 0 10px;
           background: var(--bg-control);
           border-color: var(--border);
@@ -1245,15 +1426,15 @@
           font-size: 12px;
           font-weight: 600;
         }
-        .cancel:hover, .partial-export:hover { background: var(--bg-hover); }
-        .partial-export {
+        .cancel:hover, .collection-action:hover { background: var(--bg-hover); }
+        .collection-action {
           margin: 0 8px 8px;
           height: auto;
           min-height: 32px;
           white-space: normal;
           color: var(--warn);
         }
-        .panel[data-collapsed="true"] .partial-export { display: none; }
+        .panel[data-collapsed="true"] .collection-action { display: none; }
         .collapse {
           display: inline-flex;
           align-items: center;
@@ -1356,7 +1537,8 @@
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           </button>
         </div>
-        <button class="partial-export" type="button" hidden></button>
+        <button class="collection-action partial-export" type="button" hidden></button>
+        <button class="collection-action scroll-export" type="button" hidden></button>
         <div class="progress" hidden data-mode="determinate"><div class="progress-fill"></div></div>
         <div class="status" role="status" aria-live="polite" data-state="idle"></div>
         <button class="expand" type="button" hidden aria-expanded="false">
@@ -1372,6 +1554,7 @@
     const exportLabel = shadow.querySelector('.export-label');
     const cancelButton = shadow.querySelector('.cancel');
     const partialButton = shadow.querySelector('.partial-export');
+    const scrollButton = shadow.querySelector('.scroll-export');
     const collapseButton = shadow.querySelector('.collapse');
     const expandButton = shadow.querySelector('.expand');
     const progress = shadow.querySelector('.progress');
@@ -1380,11 +1563,12 @@
 
     state.ui = {
       host, shadow, panel, bar, dragHandle, formatGroup, formatButtons, exportButton, exportLabel,
-      cancelButton, partialButton, collapseButton, expandButton, progress, progressFill, status, busy: false,
+      cancelButton, partialButton, scrollButton, collapseButton, expandButton, progress, progressFill, status, busy: false,
     };
 
     cancelButton.addEventListener('click', () => state.controller?.abort());
-    exportButton.addEventListener('click', exportTranscript);
+    exportButton.addEventListener('click', () => exportTranscript());
+    scrollButton.addEventListener('click', () => exportTranscript(true));
     partialButton.addEventListener('click', exportPartialTranscript);
     formatButtons.forEach((button) => {
       button.addEventListener('click', () => {
@@ -1426,7 +1610,7 @@
     } catch (_) { /* unrelated media response */ }
   }
   function inspectTranscriptPayload(payload, context, requestUrl) {
-    if (syncContext() !== context) return false;
+    if (syncContext() !== context || downloadBlocked()) return false;
     const url = findTranscriptUrl(payload); const transcript = findNativeTranscript(payload);
     if (!url && !transcript) return false;
     if (url) state.transcriptUrl = url;
@@ -1474,7 +1658,30 @@
       xhrPrototype.__teamsTranscriptExporterPatched = true;
     }
   }
-  function install() { syncContext(); if (state.transcriptUrl || state.nativePayload || findScroller(document)) ensureUi(); }
+  function install() {
+    syncContext();
+    const scroller = findScroller(document);
+    if (!state.transcriptUrl && !state.nativePayload && !scroller && !state.ui) return;
+    const ui = ensureUi(); if (!ui) return;
+    if (downloadBlocked()) {
+      state.prepared = null; state.nativePayload = null; state.nativePayloadUrl = ''; state.transcriptUrl = '';
+      clearPartialExport(); ui.scrollButton.hidden = true;
+      state.controller?.abort();
+      ui.exportButton.disabled = true;
+      if (ui.status.textContent !== t('restricted')) setStatus(ui, t('restricted'), 'warn');
+      return;
+    }
+    if (ui.busy) return;
+    if (ui.exportButton.disabled) { ui.exportButton.disabled = false; setStatus(ui, ''); }
+    const previous = state.prepared;
+    if (previous?.scroller === scroller && !state.streamDirty) return;
+    state.streamDirty = false;
+    const prepared = prepareStream(scroller);
+    if (prepared) {
+      ui.scrollButton.hidden = true; clearPartialExport();
+      if (previous?.result !== prepared) setStatus(ui, t('ready', { count: prepared.expectedCount }), 'success');
+    } else if (previous) setStatus(ui, '');
+  }
   function scheduleInstall() {
     if (state.installTimer) return;
     state.installTimer = setTimeout(() => { state.installTimer = 0; install(); }, 250);
@@ -1488,7 +1695,22 @@
       ? { left: savedPosition.left, top: savedPosition.top }
       : null;
     installNetworkCapture();
-    const observe = () => { new MutationObserver(scheduleInstall).observe(document.documentElement, { childList: true, subtree: true }); install(); };
+    const observe = () => {
+      new MutationObserver((changes) => {
+        const root = state.prepared?.scroller;
+        for (const { type, target } of changes) {
+          if (root && root.contains(target)) state.streamDirty = true;
+          if (type === 'childList' || target.id === 'downloadTranscript' || state.streamDirty ||
+              target.hasAttribute?.('data-transcript-entry-id')) scheduleInstall();
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true,
+        attributeFilter: ['aria-disabled', 'disabled', 'aria-setsize', 'data-transcript-entry-id'] });
+      document.addEventListener('input', (event) => {
+        if (event.target.id === 'transcriptSearchBox') { state.streamDirty = true; scheduleInstall(); }
+      });
+      window.addEventListener('popstate', scheduleInstall);
+      install();
+    };
     if (document.documentElement) observe(); else document.addEventListener('DOMContentLoaded', observe, { once: true });
   }
 

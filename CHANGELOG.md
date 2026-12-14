@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0 - 2026-12-14
+
+- Prepare verified transcripts in page memory on supported Stream panels. Check the mounted React list against visible rows and revalidate before exporting. The new JSON source is `memory`.
+- Respect disabled transcript downloads. On recognized Stream panels, try native data next and offer explicit scrolling only if needed. Other surfaces retain their existing fallback.
+- Stop pending downloads on cancellation or meeting changes, preserve meeting events outside VTT, and write JSON as UTF-8 without a BOM.
+
 ## 2.4.0 - 2026-12-10
 
 - Recover long-meeting native requests with separate timeouts: 45 seconds to first byte (TTFB), 20 seconds of streaming inactivity, and 60 seconds for non-streaming responses. Retry transient failures up to three times with exponential backoff and `Retry-After` support; preserve signed URLs and fuller cached transcripts, and allow one-second timestamp precision differences between native and DOM entries.

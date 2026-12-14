@@ -2,7 +2,7 @@
 
 # Teams Transcript Exporter
 
-**One-click export of Microsoft Teams / SharePoint Stream transcripts even when built-in downloads are disabled — native JSON/WebVTT and pagination first, recovery for 3h+ meetings, 100% browser-local processing with zero uploads.**
+**Open a supported SharePoint Stream transcript panel to prepare the transcript in memory. Once ready, export TXT, VTT or JSON without scrolling. Only export transcripts you are authorized to retain.**
 
 **[Install on Greasy Fork](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter)** · **[Direct GitHub Install](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js)** · **[AI Auto-Install (`llms.txt`)](llms.txt)**
 
@@ -32,7 +32,7 @@ For transcripts you are authorized to access and retain. Typical limitations var
 
 | Teams Built-in Download | Manual Copy-Paste | Basic Scrapers | **Teams Transcript Exporter** |
 | --- | --- | --- | --- |
-| Often disabled by IT policy | Requires selecting and copying text | Depends on rendered page content | **Exports readable transcripts even without a download button** |
+| Often disabled by IT policy | Requires selecting and copying text | Depends on rendered page content | **Stops export when Stream disables transcript downloads** |
 | Native files, when available | Virtual scrolling can omit rows and lose timing | Often limited to a single format | **Native JSON/WebVTT + automatic pagination; TXT/VTT/JSON from one collection** |
 | Availability depends on policy | Long meetings require repeated manual work | Fixed timeouts can cut long meetings short | **Recovery for 3h+ meetings: staged timeouts, retries, foreground resume and explicit `-partial` export** |
 | No fallback when download is unavailable | No automated completeness check | Completeness checks may be absent | **Stable IDs, total-count and contiguous `1..N` checks on the DOM fallback** |
@@ -42,7 +42,7 @@ For transcripts you are authorized to access and retain. Typical limitations var
 
 - **A Fluent 2 toolbar that stays out of the way.** Acrylic Light/Dark styling, live progress and status feedback, cancellation, a draggable six-dot handle and a draggable minimized pill. Position and selected formats are saved locally.
 - **Collect once, export multiple formats.** Select TXT, VTT and JSON together. TXT/JSON preserve meeting events; VTT provides timed speech with escaped subtitle markup.
-- **Native data first, verified fallback.** Read native JSON or WebVTT, merge up to 50 pages with HTTPS/host checks and loop protection, and cache merged results for repeat exports. Fall back to virtual-list collection with stable IDs, gap repair and scroll restoration.
+- **Use the loaded player transcript first.** Verify the in-memory list, then try native JSON or WebVTT with up to 50 pages. On panels with a Stream transcript download command, scrolling requires an explicit click. Legacy surfaces retain automatic fallback.
 - **Recovery for 3h+ meetings.** Separate header/body timeouts and up to three transient retries protect long native requests. DOM scanning uses a 30-second stall timeout and a size-based budget of up to 30 minutes; it pauses in hidden tabs and resumes in the foreground, excluding hidden time from default budgets. Screen Wake Lock is requested where supported. Completeness failures can offer an explicit **Export collected (incomplete)** action with a `-partial` filename.
 - **Six languages, automatically.** English, 简体中文, Français, Deutsch, 한국어 and 日本語, including localized duration parsing and search detection. No manual language selector; transcript content is not translated.
 - **Zero runtime dependencies, audited permissions.** One readable userscript, no external scripts, no analytics, no uploads. CI checks permission allowlists, six-locale parity, regressions and performance budgets.
@@ -56,7 +56,7 @@ Recovery continues within the current collection; it does not persist a checkpoi
 1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Install from **[Greasy Fork](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter)** or **[Direct GitHub Install](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/teams-transcript-export.user.js)** and confirm installation in your manager.
 3. Open or reload a Teams meeting recap or SharePoint Stream recording, then switch to the **Transcript** tab.
-4. Clear transcript search. For DOM collection, pause video playback and keep the tab in the foreground.
+4. Clear the search box. Once **Ready** appears, you can export during playback. If offered **Collect by scrolling**, pause playback and keep the tab in the foreground before selecting it.
 5. Select one or more formats (`TXT`, `VTT`, `JSON`) and click **Export**. One collection generates all selected files.
 
 Drag the six-dot handle to reposition the toolbar; minimize it into a compact pill when not needed. You can also drag the pill.
@@ -185,8 +185,10 @@ The toolbar automatically detects your Teams page language, then browser languag
 
 ## How It Works
 
+**No-scroll preparation**  With the Stream transcript download command enabled, the script checks the mounted React list against the total, unique IDs, time order and visible speech positions, speakers, text and timing. Preparation makes no additional requests or downloads. The snapshot stays in page memory and is rechecked at export. JSON reports `"source": "memory"`. Start and stop events are included in TXT and JSON and omitted from VTT. Closed panels and changes to React internals can make this path unavailable.
+
 1. **Early Network Observation (`@run-at document-start`)**: Passively inspects Teams' own transcript-related `fetch` and `XMLHttpRequest` responses to capture JSON or WebVTT (`text/vtt`) entries and temporary download URLs. Paginated responses (`@odata.nextLink` and related fields) are automatically fetched and merged, with a 50-page cap, HTTPS/host checks, loop protection, and binary `/media` filtering.
-2. **Integrity Cross-Check and Recovery**: Native entries are validated against the visible transcript list and expected total, allowing one-second timestamp precision differences. Requests allow 45 seconds for headers, 20 seconds of streaming inactivity and 60 seconds for non-streaming bodies, with up to three transient retries using exponential backoff and `Retry-After`. Signed URLs and fuller cached transcripts are preserved. Expired URLs or mismatched SPA routes fall back to DOM collection.
+2. **Integrity Cross-Check and Recovery**: Native entries are validated against the visible transcript list and expected total, allowing one-second timestamp precision differences. Requests allow 45 seconds for headers, 20 seconds of streaming inactivity and 60 seconds for non-streaming bodies, with up to three transient retries using exponential backoff and `Retry-After`. Signed URLs and fuller cached transcripts are preserved. Expired URLs can fall back to DOM collection. Restart export after navigation.
 3. **Verified Virtual-List Collection**: Scrolls the virtualized transcript container in controlled steps, deduplicates by stable entry IDs (preserving repeated speech), checks total count and contiguous `1..N` positions, prioritizes targeted gap repair, and restores your original scroll position. Collection uses a 30-second no-progress timeout and a size-based total limit of up to 30 minutes.
 4. **Background Protection**: DOM scanning pauses while the tab is hidden and resumes when visible; hidden time is excluded from default collection budgets. A Screen Wake Lock is requested when supported to help keep the screen awake during collection.
 5. **Honest Completeness Reporting**: If a page does not expose a total count, exports are explicitly marked `unverified` in the status bar and filename. If completeness checks fail after collecting entries, **Export collected (incomplete)** explicitly saves those entries with a `-partial` filename and incomplete metadata. Cancellation, meeting changes, active search, and playing video do not enable partial export.
@@ -198,13 +200,13 @@ This script follows a strict **least-privilege** permission model enforced by au
 | Permission / Scope | Purpose |
 | --- | --- |
 | `GM_getValue` / `GM_setValue` | Persist selected export formats and floating toolbar position locally |
-| `unsafeWindow` | Observe existing in-page `fetch` / `XMLHttpRequest` transcript responses |
+| `unsafeWindow` | Read the mounted transcript component and observe existing in-page `fetch` / `XMLHttpRequest` transcript responses |
 | `@match` (Teams & SharePoint Stream/xplatplugins only) | Restrict execution strictly to Microsoft Teams and SharePoint replay surfaces |
 | Network / External Code | Zero `@require`, `@resource` or `@connect`; no uploads, analytics or third-party requests. Reads transcript URLs and pagination through the page’s existing Microsoft access |
 
 ## Development & CI Quality Gates
 
-The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **78+ regression tests**. Pull-request CI runs tests across Node 22 & 24, with separate policy and performance jobs:
+The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **88+ regression tests**. Pull-request CI runs tests across Node 22 & 24, with separate policy and performance jobs:
 
 Runtime bundle budgets: **100 KB raw / 30 KB gzip**.
 
