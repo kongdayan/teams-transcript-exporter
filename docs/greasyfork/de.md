@@ -14,6 +14,7 @@ Fehlt **Bereit**, versuche **Exportieren**. Falls **Durch Scrollen erfassen** er
 
 ```text
 Installiere Teams Meeting Exporter in meinem aktuellen Browserprofil.
+Die Projektseite ist https://github.com/kongdayan/teams-transcript-exporter
 Falls Tampermonkey fehlt, öffne über https://www.tampermonkey.net/ den offiziellen Erweiterungsshop
 des Browsers und starte die Installation. Lass mich die Berechtigungen bestätigen.
 Öffne https://greasyfork.org/de/scripts/593870-teams-transcript-exporter
