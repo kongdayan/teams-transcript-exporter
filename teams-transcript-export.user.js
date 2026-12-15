@@ -53,6 +53,8 @@
   const EXPORT_FORMATS = ['txt', 'vtt', 'json'];
   const AUDIO_FORMATS = ['m4a', 'wav'];
   const AUDIO_CONCURRENCIES = [4, 6, 8];
+  const BUNDLE_RESOURCES = ['transcript', 'audio'];
+  const HISTORY_LIMIT = 300;
 
   const messages = {
     en: {
@@ -110,6 +112,50 @@
       audioManifestMissing: 'Play or refresh the recording once so the audio manifest is ready, then try again.',
       audioUnsupported: 'This recording does not expose a supported AES-128-CBC audio stream.',
       audioFetchFailed: 'Could not download the audio stream.',
+      bundle: 'One-Click Export',
+      bundleTitle: 'Export selected items together',
+      bundleExporting: 'Exporting bundle…',
+      bundleDone: 'All exported',
+      bundleReexport: 'Click to re-export',
+      bundleSelectHint: 'Select items above to export',
+      bundleSelectTitle: 'Include in one-click export',
+      bundleSkipped: 'Skipped unready: {items}',
+      bundleNothingReady: 'Open the transcript or play the recording first.',
+      exportedBadge: 'Exported',
+      video: 'Video',
+      autoLabel: 'Auto',
+      autoTitle: 'Auto-detect unexported meetings',
+      autoPrompt: 'Not exported yet: {items}',
+      autoNow: 'Export now',
+      dismiss: 'Skip',
+      history: 'History',
+      historyBack: 'Back',
+      historySearch: 'Filter meetings…',
+      historyEmpty: 'No export history yet.',
+      historyClear: 'Clear',
+      historyClearConfirm: 'Confirm?',
+      historyCurrent: 'Current',
+      historyDelete: 'Remove record',
+      markManual: 'Already downloaded? Mark as manual',
+      manualBadge: 'Manual',
+      bundleManualDone: 'Marked as manual',
+      modeScript: 'Script',
+      modeManual: 'Manual',
+      modeMixed: 'Mixed',
+      historyOpenPage: 'Table view',
+      historyCopy: 'Copy',
+      historyCopyAi: 'Copy for AI',
+      historyCopied: 'Copied',
+      historyExportTxt: 'Export TXT',
+      historyExportCsv: 'Export CSV',
+      filterAll: 'All',
+      colMeeting: 'Meeting',
+      colTime: 'Exported At',
+      colMode: 'Mode',
+      pageSubtitle: 'Local export ledger · Copy Markdown table for AI or export TXT / CSV',
+      statTotal: 'Meetings',
+      statManual: 'Manual',
+      themeToggle: 'Theme',
     },
     'zh-CN': {
       appName: 'Teams 会议文字记录导出器',
@@ -166,6 +212,50 @@
       audioManifestMissing: '请先播放或刷新一次录音，等音频清单加载后再试。',
       audioUnsupported: '此录音未提供受支持的 AES-128-CBC 音频流。',
       audioFetchFailed: '无法下载音频流。',
+      bundle: '一键导出',
+      bundleTitle: '按勾选方案一键导出上方所选项目',
+      bundleExporting: '正在一键导出…',
+      bundleDone: '本场已全部导出',
+      bundleReexport: '点击重新导出',
+      bundleSelectHint: '请先勾选上方要导出的项目',
+      bundleSelectTitle: '纳入一键导出',
+      bundleSkipped: '未就绪已跳过：{items}',
+      bundleNothingReady: '请先打开文字记录面板或播放录音加载音频。',
+      exportedBadge: '已导出',
+      video: '视频',
+      autoLabel: '自动',
+      autoTitle: '自动检测未导出会议',
+      autoPrompt: '尚未导出：{items}',
+      autoNow: '立即一键导出',
+      dismiss: '忽略',
+      history: '导出记录',
+      historyBack: '返回',
+      historySearch: '搜索已导出会议…',
+      historyEmpty: '暂无导出记录。',
+      historyClear: '清空',
+      historyClearConfirm: '确认清空?',
+      historyCurrent: '当前',
+      historyDelete: '删除此记录',
+      markManual: '已自行下载？标记为手动完成',
+      manualBadge: '手动完成',
+      bundleManualDone: '已标记为手动完成',
+      modeScript: '脚本',
+      modeManual: '手动',
+      modeMixed: '混合',
+      historyOpenPage: '完整表格页',
+      historyCopy: '复制',
+      historyCopyAi: '一键复制 (AI)',
+      historyCopied: '已复制',
+      historyExportTxt: '导出 TXT',
+      historyExportCsv: '导出 CSV',
+      filterAll: '全部',
+      colMeeting: '会议标题',
+      colTime: '导出时间',
+      colMode: '方式',
+      pageSubtitle: '本地导出台账 · 一键复制 Markdown 表格给 AI 或导出 TXT / CSV',
+      statTotal: '已记录会议',
+      statManual: '手动标记',
+      themeToggle: '切换主题',
     },
     fr: {
       appName: 'Exportateur de transcription Teams',
@@ -222,6 +312,50 @@
       audioManifestMissing: 'Lisez ou actualisez l’enregistrement une fois pour charger le manifeste audio, puis réessayez.',
       audioUnsupported: 'Cet enregistrement n’expose pas de flux audio AES-128-CBC pris en charge.',
       audioFetchFailed: 'Impossible de télécharger le flux audio.',
+      bundle: 'Export en un clic',
+      bundleTitle: 'Exporter ensemble les éléments cochés',
+      bundleExporting: 'Export groupé…',
+      bundleDone: 'Tout exporté',
+      bundleReexport: 'Cliquer pour réexporter',
+      bundleSelectHint: 'Sélectionnez au moins un élément',
+      bundleSelectTitle: 'Inclure dans l’export groupé',
+      bundleSkipped: 'Non prêt ignoré : {items}',
+      bundleNothingReady: 'Ouvrez la transcription ou lancez la lecture.',
+      exportedBadge: 'Exporté',
+      video: 'Vidéo',
+      autoLabel: 'Auto',
+      autoTitle: 'Détection auto des réunions non exportées',
+      autoPrompt: 'Non exporté : {items}',
+      autoNow: 'Exporter maintenant',
+      dismiss: 'Ignorer',
+      history: 'Historique',
+      historyBack: 'Retour',
+      historySearch: 'Filtrer les réunions…',
+      historyEmpty: 'Aucun historique.',
+      historyClear: 'Effacer',
+      historyClearConfirm: 'Confirmer ?',
+      historyCurrent: 'Actuelle',
+      historyDelete: 'Supprimer',
+      markManual: 'Déjà téléchargé ? Marquer manuel',
+      manualBadge: 'Manuel',
+      bundleManualDone: 'Marqué manuellement',
+      modeScript: 'Script',
+      modeManual: 'Manuel',
+      modeMixed: 'Mixte',
+      historyOpenPage: 'Vue tableau',
+      historyCopy: 'Copier',
+      historyCopyAi: 'Copier pour IA',
+      historyCopied: 'Copié',
+      historyExportTxt: 'Exporter TXT',
+      historyExportCsv: 'Exporter CSV',
+      filterAll: 'Tout',
+      colMeeting: 'Réunion',
+      colTime: 'Exporté le',
+      colMode: 'Mode',
+      pageSubtitle: 'Journal local · Copier le tableau pour IA ou exporter en TXT / CSV',
+      statTotal: 'Réunions',
+      statManual: 'Manuels',
+      themeToggle: 'Thème',
     },
     de: {
       appName: 'Teams-Transkript-Exporter',
@@ -278,6 +412,50 @@
       audioManifestMissing: 'Starten oder aktualisieren Sie die Aufnahme einmal, damit das Audio-Manifest geladen wird, und versuchen Sie es erneut.',
       audioUnsupported: 'Diese Aufnahme stellt keinen unterstützten AES-128-CBC-Audiostream bereit.',
       audioFetchFailed: 'Der Audiostream konnte nicht heruntergeladen werden.',
+      bundle: 'Kombi-Export',
+      bundleTitle: 'Ausgewählte Elemente zusammen exportieren',
+      bundleExporting: 'Kombi-Export…',
+      bundleDone: 'Alles exportiert',
+      bundleReexport: 'Erneut exportieren',
+      bundleSelectHint: 'Oben Elemente auswählen',
+      bundleSelectTitle: 'In Kombi-Export einschließen',
+      bundleSkipped: 'Nicht bereit übersprungen: {items}',
+      bundleNothingReady: 'Öffnen Sie das Transkript oder starten Sie die Aufnahme.',
+      exportedBadge: 'Exportiert',
+      video: 'Video',
+      autoLabel: 'Auto',
+      autoTitle: 'Nicht exportierte Besprechungen automatisch erkennen',
+      autoPrompt: 'Noch nicht exportiert: {items}',
+      autoNow: 'Jetzt exportieren',
+      dismiss: 'Später',
+      history: 'Verlauf',
+      historyBack: 'Zurück',
+      historySearch: 'Besprechungen filtern…',
+      historyEmpty: 'Noch kein Verlauf.',
+      historyClear: 'Leeren',
+      historyClearConfirm: 'Sicher?',
+      historyCurrent: 'Aktuell',
+      historyDelete: 'Eintrag löschen',
+      markManual: 'Bereits geladen? Als manuell markieren',
+      manualBadge: 'Manuell',
+      bundleManualDone: 'Manuell markiert',
+      modeScript: 'Skript',
+      modeManual: 'Manuell',
+      modeMixed: 'Gemischt',
+      historyOpenPage: 'Tabellenseite',
+      historyCopy: 'Kopieren',
+      historyCopyAi: 'Für KI kopieren',
+      historyCopied: 'Kopiert',
+      historyExportTxt: 'TXT exportieren',
+      historyExportCsv: 'CSV exportieren',
+      filterAll: 'Alle',
+      colMeeting: 'Besprechung',
+      colTime: 'Exportiert am',
+      colMode: 'Modus',
+      pageSubtitle: 'Lokales Protokoll · Tabelle für KI kopieren oder als TXT / CSV exportieren',
+      statTotal: 'Besprechungen',
+      statManual: 'Manuell',
+      themeToggle: 'Design',
     },
     ko: {
       appName: 'Teams 회의 대본 내보내기',
@@ -334,6 +512,50 @@
       audioManifestMissing: '녹음을 한 번 재생하거나 새로 고쳐 오디오 매니페스트를 불러온 뒤 다시 시도해 주세요.',
       audioUnsupported: '이 녹음은 지원되는 AES-128-CBC 오디오 스트림을 제공하지 않습니다.',
       audioFetchFailed: '오디오 스트림을 다운로드하지 못했습니다.',
+      bundle: '원클릭 내보내기',
+      bundleTitle: '선택한 항목을 한 번에 내보내기',
+      bundleExporting: '일괄 내보내는 중…',
+      bundleDone: '모두 내보냄',
+      bundleReexport: '다시 내보내기',
+      bundleSelectHint: '위 항목을 선택해 주세요',
+      bundleSelectTitle: '원클릭 내보내기에 포함',
+      bundleSkipped: '미준비 건너뜀: {items}',
+      bundleNothingReady: '먼저 대본을 열거나 녹음을 재생해 주세요.',
+      exportedBadge: '내보냄',
+      video: '동영상',
+      autoLabel: '자동',
+      autoTitle: '미내보내기 회의 자동 감지',
+      autoPrompt: '미내보내기: {items}',
+      autoNow: '지금 일괄 내보내기',
+      dismiss: '무시',
+      history: '내보내기 기록',
+      historyBack: '뒤로',
+      historySearch: '회의 검색…',
+      historyEmpty: '내보내기 기록이 없습니다.',
+      historyClear: '비우기',
+      historyClearConfirm: '확인?',
+      historyCurrent: '현재',
+      historyDelete: '기록 삭제',
+      markManual: '이미 다운로드함? 수동 완료 표시',
+      manualBadge: '수동',
+      bundleManualDone: '수동 완료로 표시됨',
+      modeScript: '스크립트',
+      modeManual: '수동',
+      modeMixed: '혼합',
+      historyOpenPage: '전체 표 보기',
+      historyCopy: '복사',
+      historyCopyAi: 'AI용 복사',
+      historyCopied: '복사됨',
+      historyExportTxt: 'TXT 내보내기',
+      historyExportCsv: 'CSV 내보내기',
+      filterAll: '전체',
+      colMeeting: '회의 제목',
+      colTime: '내보낸 시간',
+      colMode: '방식',
+      pageSubtitle: '로컬 내보내기 기록 · AI용 마크다운 복사 및 TXT / CSV 내보내기',
+      statTotal: '기록된 회의',
+      statManual: '수동 표시',
+      themeToggle: '테마',
     },
     ja: {
       appName: 'Teams 会議トランスクリプトエクスポーター',
@@ -390,6 +612,50 @@
       audioManifestMissing: '録画を一度再生または再読み込みして音声マニフェストを読み込んでから、もう一度お試しください。',
       audioUnsupported: 'この録画には対応している AES-128-CBC 音声ストリームがありません。',
       audioFetchFailed: '音声ストリームをダウンロードできませんでした。',
+      bundle: '一括出力',
+      bundleTitle: '選択した項目をまとめて出力',
+      bundleExporting: '一括出力中…',
+      bundleDone: 'すべて出力済み',
+      bundleReexport: '再出力',
+      bundleSelectHint: '上の項目を選択してください',
+      bundleSelectTitle: '一括出力に含める',
+      bundleSkipped: '未準備のためスキップ: {items}',
+      bundleNothingReady: '先に文字起こしを開くか録画を再生してください。',
+      exportedBadge: '出力済',
+      video: '動画',
+      autoLabel: '自動',
+      autoTitle: '未出力の会議を自動検知',
+      autoPrompt: '未出力: {items}',
+      autoNow: '今すぐ一括出力',
+      dismiss: '無視',
+      history: '出力履歴',
+      historyBack: '戻る',
+      historySearch: '会議を検索…',
+      historyEmpty: '出力履歴はまだありません。',
+      historyClear: '消去',
+      historyClearConfirm: '確認?',
+      historyCurrent: '現在',
+      historyDelete: '履歴を削除',
+      markManual: 'すでに保存済み？手動完了にする',
+      manualBadge: '手動',
+      bundleManualDone: '手動出力済み',
+      modeScript: 'スクリプト',
+      modeManual: '手動',
+      modeMixed: '混在',
+      historyOpenPage: '一覧ページ',
+      historyCopy: 'コピー',
+      historyCopyAi: 'AI用にコピー',
+      historyCopied: 'コピー済',
+      historyExportTxt: 'TXT 出力',
+      historyExportCsv: 'CSV 出力',
+      filterAll: 'すべて',
+      colMeeting: '会議名',
+      colTime: '出力日時',
+      colMode: '方式',
+      pageSubtitle: 'ローカル出力台帳 · AI 用 Markdown コピーや TXT / CSV 出力に対応',
+      statTotal: '記録会議',
+      statManual: '手動マーク',
+      themeToggle: 'テーマ',
     },
   };
 
@@ -408,6 +674,13 @@
     splitBySpeaker: false,
     audioFormat: 'm4a',
     audioConcurrency: 6,
+    bundleResources: ['transcript', 'audio'],
+    autoExport: true,
+    history: {},
+    historyOpen: false,
+    historyQuery: '',
+    clearConfirm: false,
+    dismissedPrompts: new Set(),
     openConfig: '',
     collapsed: false,
     position: null,
@@ -456,6 +729,240 @@
     const list = Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []);
     const normalized = EXPORT_FORMATS.filter((format) => list.includes(format));
     return normalized.length ? normalized : ['txt'];
+  }
+  function normalizeBundleResources(value) {
+    const list = Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []);
+    const normalized = BUNDLE_RESOURCES.filter((item) => list.includes(item));
+    return normalized.length ? normalized : [...BUNDLE_RESOURCES];
+  }
+  function normalizeHistory(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const entries = Object.entries(raw).filter(([k, v]) => typeof k === 'string' && k && v && typeof v === 'object')
+      .sort((a, b) => String(b[1].updatedAt || '').localeCompare(String(a[1].updatedAt || '')))
+      .slice(0, HISTORY_LIMIT);
+    return Object.fromEntries(entries);
+  }
+  function normalizeTitleKey(raw) {
+    const cleaned = cleanText(raw).replace(/\.mp4$/i, '').replace(/\s+[|–—-]\s+Microsoft Teams.*$/i, '').toLowerCase();
+    return cleaned && !/^microsoft teams$|^teams-transcript$/.test(cleaned) ? cleaned : '';
+  }
+  function meetingRecordKey(doc = document) {
+    const href = doc?.location?.href || '';
+    try {
+      const url = new URL(href);
+      const id = url.searchParams.get('id') || url.searchParams.get('UniqueId') || url.searchParams.get('uniqueId') || '';
+      if (/\/(?:stream|xplatplugins)\.aspx$/i.test(url.pathname) || id) return `stream:${url.hostname}${url.pathname}?${id}`;
+      const thread = href.match(/19:meeting_[a-zA-Z0-9_-]+@thread\.v2/i)?.[0] || url.searchParams.get('meetingId') || url.searchParams.get('threadId') || '';
+      if (thread) return `teams:${thread}`;
+      const titleKey = normalizeTitleKey(doc?.title);
+      return `teams:${url.hostname}${url.pathname}#${titleKey || 'unknown'}`;
+    } catch (_) {
+      return `teams:${normalizeTitleKey(doc?.title) || 'unknown'}`;
+    }
+  }
+  function findHistoryRecord(history, key, title = '') {
+    if (!history || typeof history !== 'object') return null;
+    if (key && history[key]) return history[key];
+    const norm = normalizeTitleKey(title);
+    if (!norm || norm.length < 4) return null;
+    let best = null;
+    for (const item of Object.values(history)) {
+      if (item && normalizeTitleKey(item.title || item.normTitle) === norm) {
+        if (!best || String(item.updatedAt || '') > String(best.updatedAt || '')) best = item;
+      }
+    }
+    return best;
+  }
+  function formatHistoryTime(iso, full = false) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    const mdhm = `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return full ? `${d.getFullYear()}-${mdhm}` : mdhm;
+  }
+  function recordMode(item) {
+    const res = item?.resources || {};
+    const doneList = ['transcript', 'audio', 'video'].map((k) => res[k]).filter((r) => r?.done);
+    if (!doneList.length) return '';
+    if (doneList.every((r) => r.manual)) return 'manual';
+    if (doneList.some((r) => r.manual)) return 'mixed';
+    return 'script';
+  }
+  function recordMeetingExport(kind, meta = {}) {
+    const key = meetingRecordKey();
+    const title = meetingTitle().replace(/\.mp4$/i, '');
+    const latest = normalizeHistory(readSetting('exportHistory', state.history));
+    const existing = findHistoryRecord(latest, key, title);
+    const targetKey = existing?.key || key;
+    const now = new Date().toISOString();
+    const prevRes = existing?.resources || {};
+    latest[targetKey] = {
+      key: targetKey,
+      title: title || existing?.title || 'Meeting',
+      normTitle: normalizeTitleKey(title || existing?.title),
+      updatedAt: now,
+      resources: {
+        transcript: prevRes.transcript || { done: false },
+        audio: prevRes.audio || { done: false },
+        video: prevRes.video || { done: false },
+        [kind]: { done: true, manual: false, at: now, ...meta },
+      },
+    };
+    state.history = normalizeHistory(latest);
+    writeSetting('exportHistory', state.history);
+    if (state.ui) {
+      syncBundleUi(state.ui);
+      if (state.historyOpen) renderHistoryList(state.ui);
+    }
+    return state.history[targetKey];
+  }
+  function markMeetingManual(kinds = ['transcript', 'audio', 'video']) {
+    const key = meetingRecordKey();
+    const title = meetingTitle().replace(/\.mp4$/i, '');
+    const latest = normalizeHistory(readSetting('exportHistory', state.history));
+    const existing = findHistoryRecord(latest, key, title);
+    const targetKey = existing?.key || key;
+    const now = new Date().toISOString();
+    const prevRes = existing?.resources || {};
+    const nextRes = {};
+    for (const k of ['transcript', 'audio', 'video']) {
+      if (prevRes[k]?.done) nextRes[k] = prevRes[k];
+      else if (kinds.includes(k)) nextRes[k] = { done: true, manual: true, at: now };
+      else nextRes[k] = { done: false };
+    }
+    latest[targetKey] = {
+      key: targetKey,
+      title: title || existing?.title || 'Meeting',
+      normTitle: normalizeTitleKey(title || existing?.title),
+      updatedAt: now,
+      resources: nextRes,
+    };
+    state.history = normalizeHistory(latest);
+    writeSetting('exportHistory', state.history);
+    if (state.ui) {
+      syncBundleUi(state.ui);
+      if (state.historyOpen) renderHistoryList(state.ui);
+    }
+    return state.history[targetKey];
+  }
+  function modeLabel(mode) {
+    if (mode === 'manual') return t('modeManual');
+    if (mode === 'mixed') return t('modeMixed');
+    if (mode === 'script') return t('modeScript');
+    return '—';
+  }
+  function formatResourceCell(entry, kind) {
+    if (!entry?.done) return '—';
+    if (entry.manual) return `✓ ${t('modeManual')}`;
+    if (kind === 'transcript') {
+      const fmts = Array.isArray(entry.formats) && entry.formats.length ? entry.formats.map((f) => String(f).toUpperCase()).join('+') : '';
+      const cnt = entry.count ? `(${entry.count})` : '';
+      return ['✓', fmts || t('exportedBadge'), cnt].filter(Boolean).join(' ');
+    }
+    if (kind === 'audio') {
+      const fmt = entry.format ? String(entry.format).toUpperCase() : '';
+      const dur = entry.durationMs ? `(${formatDuration(entry.durationMs)})` : '';
+      return ['✓', fmt || t('exportedBadge'), dur].filter(Boolean).join(' ');
+    }
+    return `✓ ${t('exportedBadge')}`;
+  }
+  function sortedHistoryItems(history = state.history, { query = '', mode = 'all' } = {}) {
+    const q = cleanText(query).toLowerCase();
+    return Object.values(history || {})
+      .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+      .filter((item) => {
+        if (q && !String(item.title || '').toLowerCase().includes(q)) return false;
+        if (mode === 'manual') { const m = recordMode(item); return m === 'manual' || m === 'mixed'; }
+        if (mode === 'script') { const m = recordMode(item); return m === 'script' || m === 'mixed'; }
+        return true;
+      });
+  }
+  function buildHistoryTxt(items) {
+    const list = Array.isArray(items) ? items : [];
+    const esc = (v) => String(v || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    const lines = [
+      `# ${t('dockTitle')} · ${t('history')} (${list.length})`,
+      `${t('colTime')}: ${formatHistoryTime(new Date().toISOString(), true)}`,
+      '',
+      `| # | ${t('colMeeting')} | ${t('colTime')} | ${t('transcript')} | ${t('audio')} | ${t('video')} | ${t('colMode')} |`,
+      '| --- | --- | --- | --- | --- | --- | --- |',
+    ];
+    list.forEach((item, index) => {
+      const res = item.resources || {};
+      lines.push(`| ${index + 1} | ${esc(item.title || 'Meeting')} | ${formatHistoryTime(item.updatedAt, true) || '—'} | ${esc(formatResourceCell(res.transcript, 'transcript'))} | ${esc(formatResourceCell(res.audio, 'audio'))} | ${esc(formatResourceCell(res.video, 'video'))} | ${esc(modeLabel(recordMode(item)))} |`);
+    });
+    return `${lines.join('\n')}\n`;
+  }
+  function escapeCsvCell(value) {
+    let text = String(value ?? '');
+    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+    return /[,"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+  function buildHistoryCsv(items) {
+    const list = Array.isArray(items) ? items : [];
+    const header = ['#', t('colMeeting'), t('colTime'), t('transcript'), t('audio'), t('video'), t('colMode')];
+    const rows = [header.map(escapeCsvCell).join(',')];
+    list.forEach((item, index) => {
+      const res = item.resources || {};
+      rows.push([
+        index + 1,
+        item.title || 'Meeting',
+        formatHistoryTime(item.updatedAt, true),
+        formatResourceCell(res.transcript, 'transcript'),
+        formatResourceCell(res.audio, 'audio'),
+        formatResourceCell(res.video, 'video'),
+        modeLabel(recordMode(item)),
+      ].map(escapeCsvCell).join(','));
+    });
+    return `${rows.join('\n')}\n`;
+  }
+  async function copyPlainText(text, targetWin = globalThis.window) {
+    try {
+      if (targetWin?.navigator?.clipboard?.writeText) {
+        await targetWin.navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fall back to textarea copy */ }
+    try {
+      const doc = targetWin?.document || document;
+      const area = doc.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      doc.body.appendChild(area);
+      area.select();
+      const ok = Boolean(doc.execCommand?.('copy'));
+      area.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+  function exportHistoryFile(format, items, targetDoc = document) {
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (format === 'csv') downloadFile(`teams-export-history-${stamp}.csv`, buildHistoryCsv(items), 'text/csv', targetDoc);
+    else downloadFile(`teams-export-history-${stamp}.txt`, buildHistoryTxt(items), 'text/plain', targetDoc);
+  }
+  function deleteHistoryRecord(key) {
+    const latest = normalizeHistory(readSetting('exportHistory', state.history));
+    delete latest[key];
+    state.history = latest;
+    writeSetting('exportHistory', state.history);
+    if (state.ui) {
+      syncBundleUi(state.ui);
+      if (state.historyOpen) renderHistoryList(state.ui);
+    }
+  }
+  function clearExportHistory() {
+    state.history = {};
+    state.clearConfirm = false;
+    writeSetting('exportHistory', {});
+    if (state.ui) {
+      syncBundleUi(state.ui);
+      renderHistoryList(state.ui);
+    }
   }
   function getLanguage() {
     const nav = globalThis.navigator;
@@ -689,6 +1196,7 @@
         state.ui.scrollButton.hidden = true;
         if (state.ui.status.dataset.state !== 'error') setStatus(state.ui, '');
         if (audioChanged) setAudioStatus(state.ui, '');
+        setBundleStatus(state.ui, '');
         syncAudioUi(state.ui, /\/stream\.aspx$/i.test(document.location.pathname));
       }
       state.context = context; state.nativePayload = null; state.nativePayloadUrl = ''; state.transcriptUrl = ''; clearPartialExport();
@@ -848,10 +1356,14 @@
   function sanitizeFilename(value) {
     return cleanText(value).replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-').replace(/[. ]+$/g, '').slice(0, 100) || 'teams-transcript';
   }
-  function downloadFile(filename, content, mimeType) {
-    const url = URL.createObjectURL(new Blob(mimeType === 'application/json' ? [content] : ['\uFEFF', content], { type: `${mimeType};charset=utf-8` }));
-    const link = document.createElement('a'); link.href = url; link.download = filename; link.style.display = 'none';
-    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  function downloadFile(filename, content, mimeType, targetDoc = document) {
+    const parts = mimeType === 'application/json' || String(content).startsWith('\uFEFF') ? [content] : ['\uFEFF', content];
+    const win = targetDoc?.defaultView || globalThis;
+    const BlobCtor = win.Blob || Blob;
+    const UrlApi = win.URL || URL;
+    const url = UrlApi.createObjectURL(new BlobCtor(parts, { type: `${mimeType};charset=utf-8` }));
+    const link = targetDoc.createElement('a'); link.href = url; link.download = filename; link.style.display = 'none';
+    targetDoc.body.appendChild(link); link.click(); link.remove(); setTimeout(() => UrlApi.revokeObjectURL(url), 30000);
   }
   function downloadBlob(filename, blob) {
     const url = URL.createObjectURL(blob), link = document.createElement('a');
@@ -1323,17 +1835,28 @@
     ui.audioStatus.dataset.auto = auto ? 'true' : 'false';
     ui.audioRow.dataset.state = text ? variant : 'idle';
   }
+  function setBundleStatus(ui, text, variant = 'idle') {
+    if (!ui) return;
+    ui.bundleStatus.textContent = text;
+    ui.bundleStatus.dataset.state = text ? variant : 'idle';
+    if (ui.panel.dataset.task === 'bundle') {
+      ui.bundleStatusRow.hidden = true;
+      if (text) ui.bundlePlanSummary.textContent = text;
+    } else {
+      ui.bundleStatusRow.hidden = !text;
+    }
+  }
   function setProgress(ui, count, total, target = 'transcript') {
     if (!ui) return;
     if (!ui.busy) {
-      ui.progress.hidden = ui.audioProgress.hidden = true;
-      ui.progressFill.style.width = ui.audioProgressFill.style.width = '0%';
-      ui.progress.dataset.mode = ui.audioProgress.dataset.mode = 'determinate';
+      ui.progress.hidden = ui.audioProgress.hidden = ui.bundleProgress.hidden = true;
+      ui.progressFill.style.width = ui.audioProgressFill.style.width = ui.bundleProgressFill.style.width = '0%';
+      ui.progress.dataset.mode = ui.audioProgress.dataset.mode = ui.bundleProgress.dataset.mode = 'determinate';
       ui.panel.style.setProperty('--pct', '0%');
       return;
     }
-    const bar = target === 'audio' ? ui.audioProgress : ui.progress;
-    const fill = target === 'audio' ? ui.audioProgressFill : ui.progressFill;
+    const bar = target === 'audio' ? ui.audioProgress : target === 'bundle' ? ui.bundleProgress : ui.progress;
+    const fill = target === 'audio' ? ui.audioProgressFill : target === 'bundle' ? ui.bundleProgressFill : ui.progressFill;
     bar.hidden = false;
     if (total && total > 0) {
       const percent = Math.min(100, Math.max(4, Math.round((count / total) * 100)));
@@ -1360,11 +1883,96 @@
     ui.busy = busy;
     ui.panel.dataset.busy = busy ? 'true' : 'false';
     ui.panel.dataset.task = task;
-    ui.exportButton.disabled = ui.audioButton.disabled = ui.partialButton.disabled = ui.scrollButton.disabled = busy;
-    [...ui.formatButtons, ...ui.splitButtons, ...ui.audioFormatButtons, ...ui.audioConcurrencyButtons].forEach((b) => { b.disabled = busy; });
+    ui.exportButton.disabled = ui.audioButton.disabled = ui.bundleButton.disabled = ui.partialButton.disabled = ui.scrollButton.disabled = busy;
+    ui.autoToggle.disabled = ui.markManualButton.disabled = busy;
+    [...ui.rowSelectButtons, ...ui.formatButtons, ...ui.splitButtons, ...ui.audioFormatButtons, ...ui.audioConcurrencyButtons].forEach((b) => { b.disabled = busy; });
     ui.cancelButton.hidden = task !== 'transcript';
     ui.audioCancelButton.hidden = task !== 'audio';
+    ui.bundleCancelButton.hidden = task !== 'bundle';
     ui.exportLabel.textContent = task === 'transcript' ? t('exporting') : t('export');
+    if (task === 'bundle') {
+      ui.bundleLabel.textContent = t('bundleExporting');
+      ui.bundleStatusRow.hidden = true;
+    }
+    if (busy) {
+      ui.bundlePrompt.hidden = true;
+      ui.bundleFooter.dataset.prompt = 'false';
+    }
+  }
+  function transcriptIsReady() {
+    return Boolean(state.prepared || state.nativePayload || state.transcriptUrl);
+  }
+  function audioIsReady() {
+    return Boolean(state.audio && state.audio.key === pageAudioKey() && state.audio.supported !== false);
+  }
+  function formatBundleSummary(resources) {
+    const parts = [];
+    if (resources.includes('transcript')) {
+      const fmts = normalizeExportFormats(state.exportFormats).map((f) => f.toUpperCase()).join('+');
+      const desc = state.splitBySpeaker ? `${fmts} · ${t('splitSpeaker')}` : fmts;
+      parts.push(`${t('transcript')} (${desc})`);
+    }
+    if (resources.includes('audio')) {
+      parts.push(`${t('audio')} (${state.audioFormat.toUpperCase()})`);
+    }
+    return parts.join(' + ');
+  }
+  function syncBundleUi(ui) {
+    if (!ui) return;
+    const key = meetingRecordKey();
+    const record = findHistoryRecord(state.history, key, meetingTitle());
+    const res = record?.resources || {};
+    const marks = { transcript: Boolean(res.transcript?.done), audio: Boolean(res.audio?.done), video: Boolean(res.video?.done) };
+    const tManual = Boolean(res.transcript?.done && res.transcript?.manual);
+    const aManual = Boolean(res.audio?.done && res.audio?.manual);
+    ui.transcriptRow.dataset.exported = marks.transcript ? 'true' : 'false';
+    ui.transcriptDone.hidden = !marks.transcript;
+    ui.transcriptDone.dataset.manual = tManual ? 'true' : 'false';
+    ui.transcriptDone.textContent = `✓ ${tManual ? t('manualBadge') : t('exportedBadge')}`;
+    ui.audioRow.dataset.exported = marks.audio ? 'true' : 'false';
+    ui.audioDone.hidden = !marks.audio;
+    ui.audioDone.dataset.manual = aManual ? 'true' : 'false';
+    ui.audioDone.textContent = `✓ ${aManual ? t('manualBadge') : t('exportedBadge')}`;
+
+    const selected = normalizeBundleResources(state.bundleResources);
+    const hasAudio = !ui.audioRow.hidden;
+    const visibleSelected = selected.filter((k) => k === 'transcript' || hasAudio);
+    const allSelectedDone = Boolean(visibleSelected.length && visibleSelected.every((k) => marks[k]));
+    const allSelectedManual = Boolean(allSelectedDone && visibleSelected.every((k) => res[k]?.manual));
+    const count = Object.keys(state.history || {}).length;
+    ui.historyCount.textContent = count ? String(count) : '';
+    ui.historyCount.hidden = !count;
+
+    const missingReady = [];
+    if (visibleSelected.includes('transcript') && transcriptIsReady() && !marks.transcript) missingReady.push('transcript');
+    if (visibleSelected.includes('audio') && audioIsReady() && !marks.audio) missingReady.push('audio');
+    const shouldPrompt = Boolean(state.autoExport && !ui.busy && missingReady.length && !state.dismissedPrompts.has(key));
+    ui.bundlePrompt.hidden = !shouldPrompt;
+    ui.bundleFooter.dataset.prompt = shouldPrompt ? 'true' : 'false';
+    ui.bundleFooter.dataset.done = allSelectedDone ? 'true' : 'false';
+    ui.bundleFooter.dataset.manual = allSelectedManual ? 'true' : 'false';
+    ui.panel.dataset.prompt = shouldPrompt ? 'true' : 'false';
+    ui.markManualButton.hidden = Boolean(ui.busy || allSelectedDone);
+    if (shouldPrompt) {
+      const names = missingReady.map((k) => (k === 'transcript' ? t('transcript') : t('audio'))).join(' · ');
+      ui.bundlePromptText.textContent = t('autoPrompt', { items: names });
+    }
+    if (!ui.busy) {
+      ui.bundleButton.disabled = !visibleSelected.length;
+      if (!visibleSelected.length) {
+        ui.bundleLabel.textContent = t('bundle');
+        ui.bundlePlanSummary.textContent = t('bundleSelectHint');
+      } else if (shouldPrompt) {
+        ui.bundleLabel.textContent = t('autoNow');
+        ui.bundlePlanSummary.textContent = formatBundleSummary(missingReady);
+      } else if (allSelectedDone) {
+        ui.bundleLabel.textContent = allSelectedManual ? t('bundleManualDone') : t('bundleDone');
+        ui.bundlePlanSummary.textContent = `${formatBundleSummary(visibleSelected)} · ${t('bundleReexport')}`;
+      } else {
+        ui.bundleLabel.textContent = t('bundle');
+        ui.bundlePlanSummary.textContent = formatBundleSummary(visibleSelected);
+      }
+    }
   }
   function syncAudioUi(ui, streamPage) {
     if (!ui) return;
@@ -1396,6 +2004,7 @@
       ui.audioSpec.textContent = '';
       if (!ui.busy && ui.audioStatus.dataset.auto === 'true') setAudioStatus(ui, '');
     }
+    syncBundleUi(ui);
   }
 
   function buildExportFiles(result, formats, basename, unknownSpeaker, splitBySpeaker = false) {
@@ -1461,9 +2070,49 @@
     } catch (error) { setStatus(ui, t('exportFailed', { message: error.message }), 'error'); }
     finally { ui.partialButton.disabled = false; }
   }
+  async function runTranscriptExport(ui, signal, allowScroll = false, progressTarget = 'transcript') {
+    const formats = normalizeExportFormats(state.exportFormats); const context = syncContext();
+    setStatus(ui, t('collecting', { count: 0 }), 'busy');
+    const result = await loadEntries((count, total) => {
+      setStatus(ui, document.hidden ? t('backgroundCollection') : t('collecting', { count: `${count}${total ? ` / ${total}` : ''}` }), document.hidden ? 'warn' : 'busy');
+      setProgress(ui, count, total, progressTarget);
+    }, signal, (hidden) => {
+      if (hidden) setStatus(ui, t('backgroundCollection'), 'warn');
+      else setStatus(ui, t('collecting', { count: '…' }), 'busy');
+    }, allowScroll);
+    if (signal.aborted) throw new Error(t('cancelled'));
+    if (pageContext() !== context) throw new Error(t('switched'));
+    if (!result) {
+      ui.scrollButton.hidden = false; setStatus(ui, t('scrollHint'), 'warn'); return null;
+    }
+    if (!result.entries.length) throw new Error(t('noTranscript'));
+    const basename = `${meetingTitle()}-${new Date().toISOString().replace(/[:.]/g, '-')}${result.complete ? '' : '-unverified'}`;
+    const unknown = t('unknownSpeaker');
+    const files = buildExportFiles(result, formats, basename, unknown, state.splitBySpeaker);
+    for (let i = 0; i < files.length; i++) {
+      if (i > 0) await abortableDelay(120, signal);
+      if (signal.aborted) throw cancelledError();
+      if (pageContext() !== context) throw new Error(t('switched'));
+      if (localPanelOnly() && (result.source === 'native' || !readablePanel(findScroller(document)))) throw new Error(t('switched'));
+      if (result.source === 'memory' && (state.prepared?.result !== result ||
+          (i > 0 && prepareStream(findScroller(document), true) !== result))) throw new Error(t('switched'));
+      downloadFile(files[i].filename, files[i].content, files[i].mimeType);
+    }
+    const count = formats.length === 1 && formats[0] === 'vtt'
+      ? result.entries.filter((entry) => entry.kind !== 'event').length
+      : result.entries.length;
+    const tags = [];
+    if (formats.length > 1) tags.push(formats.map((f) => f.toUpperCase()).join(', '));
+    if (state.splitBySpeaker) tags.push(t('speakers', { count: countSpeakers(result.entries) || 1 }));
+    const suffix = tags.length ? ` (${tags.join(' · ')})` : '';
+    setStatus(ui, `${t(result.complete ? 'verified' : 'unverified', { count })}${suffix}`, result.complete ? 'success' : 'warn');
+    recordMeetingExport('transcript', { formats, split: state.splitBySpeaker, count });
+    return { count, formats };
+  }
+
   async function exportTranscript(allowScroll = false) {
     const ui = ensureUi(); if (!ui || ui.busy) return;
-    const formats = normalizeExportFormats(state.exportFormats); const context = syncContext();
+    const context = syncContext();
     clearPartialExport();
     ui.scrollButton.hidden = true;
     setBusy(ui, 'transcript');
@@ -1471,40 +2120,7 @@
     setProgress(ui, 0, 0, 'transcript');
     const releaseWakeLock = acquireWakeLock();
     try {
-      setStatus(ui, t('collecting', { count: 0 }), 'busy');
-      const result = await loadEntries((count, total) => {
-        setStatus(ui, document.hidden ? t('backgroundCollection') : t('collecting', { count: `${count}${total ? ` / ${total}` : ''}` }), document.hidden ? 'warn' : 'busy');
-        setProgress(ui, count, total, 'transcript');
-      }, state.controller.signal, (hidden) => {
-        if (hidden) setStatus(ui, t('backgroundCollection'), 'warn');
-        else setStatus(ui, t('collecting', { count: '…' }), 'busy');
-      }, allowScroll);
-      if (state.controller.signal.aborted) throw new Error(t('cancelled'));
-      if (pageContext() !== context) throw new Error(t('switched'));
-      if (!result) {
-        ui.scrollButton.hidden = false; setStatus(ui, t('scrollHint'), 'warn'); return;
-      }
-      if (!result.entries.length) throw new Error(t('noTranscript'));
-      const basename = `${meetingTitle()}-${new Date().toISOString().replace(/[:.]/g, '-')}${result.complete ? '' : '-unverified'}`;
-      const unknown = t('unknownSpeaker');
-      const files = buildExportFiles(result, formats, basename, unknown, state.splitBySpeaker);
-      for (let i = 0; i < files.length; i++) {
-        if (i > 0) await abortableDelay(120, state.controller.signal);
-        if (state.controller.signal.aborted) throw cancelledError();
-        if (pageContext() !== context) throw new Error(t('switched'));
-        if (localPanelOnly() && (result.source === 'native' || !readablePanel(findScroller(document)))) throw new Error(t('switched'));
-        if (result.source === 'memory' && (state.prepared?.result !== result ||
-            (i > 0 && prepareStream(findScroller(document), true) !== result))) throw new Error(t('switched'));
-        downloadFile(files[i].filename, files[i].content, files[i].mimeType);
-      }
-      const count = formats.length === 1 && formats[0] === 'vtt'
-        ? result.entries.filter((entry) => entry.kind !== 'event').length
-        : result.entries.length;
-      const tags = [];
-      if (formats.length > 1) tags.push(formats.map((f) => f.toUpperCase()).join(', '));
-      if (state.splitBySpeaker) tags.push(t('speakers', { count: countSpeakers(result.entries) || 1 }));
-      const suffix = tags.length ? ` (${tags.join(' · ')})` : '';
-      setStatus(ui, `${t(result.complete ? 'verified' : 'unverified', { count })}${suffix}`, result.complete ? 'success' : 'warn');
+      await runTranscriptExport(ui, state.controller.signal, allowScroll, 'transcript');
     } catch (error) {
       if (error?.partialResult && !state.controller.signal.aborted && pageContext() === context) {
         state.partialExport = { context, result: error.partialResult }; ui.partialButton.hidden = false;
@@ -1516,17 +2132,15 @@
       setBusy(ui, '');
       setProgress(ui, 0, 0, 'transcript');
       state.controller = null;
+      syncBundleUi(ui);
     }
   }
 
-  async function exportAudio() {
-    const ui = ensureUi(); if (!ui || ui.busy) return;
-    syncContext();
-    const audioKey = pageAudioKey(), userCtrl = new AbortController(), runCtrl = new AbortController();
+  async function runAudioExport(ui, userSignal, progressTarget = 'audio') {
+    const audioKey = pageAudioKey(), runCtrl = new AbortController();
     const onAbort = () => runCtrl.abort(cancelledError());
-    userCtrl.signal.addEventListener('abort', onAbort, { once: true });
-    setBusy(ui, 'audio'); state.controller = userCtrl; setProgress(ui, 0, 0, 'audio');
-    const releaseWakeLock = acquireWakeLock();
+    userSignal.addEventListener('abort', onAbort, { once: true });
+    if (userSignal.aborted) onAbort();
     try {
       const signal = runCtrl.signal, captured = state.audio?.key === audioKey ? state.audio : null;
       if (!captured) throw new Error(t('audioManifestMissing'));
@@ -1554,30 +2168,102 @@
           parts[index] = await decodePart(await fetchAudioBytes(audioTemplateUrl(manifest.media, manifest, manifest.segments[index]), { credentials: 'include' }, signal));
           if (!signal.aborted && (++done === total || done % 4 === 0)) {
             setAudioStatus(ui, `${t('audioDownloading', { done, total })} (${Math.round((done / total) * 100)}%)`, 'busy');
-            setProgress(ui, done, total, 'audio');
+            setProgress(ui, done, total, progressTarget);
+            if (progressTarget === 'bundle') setBundleStatus(ui, `${t('audioDownloading', { done, total })} (${Math.round((done / total) * 100)}%)`, 'busy');
           }
         }
-        if (signal.aborted) throw userCtrl.signal.aborted ? cancelledError() : (signal.reason || cancelledError());
+        if (signal.aborted) throw userSignal.aborted ? cancelledError() : (signal.reason || cancelledError());
       };
       await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker));
-      if (userCtrl.signal.aborted) throw cancelledError();
+      if (userSignal.aborted) throw cancelledError();
       if (pageAudioKey() !== audioKey) throw new Error(t('switched'));
       const base = `${meetingTitle().replace(/\.mp4$/i, '')}-${new Date().toISOString().replace(/[:.]/g, '-')}`;
       if (format === 'wav') {
         setAudioStatus(ui, t('audioConverting'), 'busy');
+        if (progressTarget === 'bundle') setBundleStatus(ui, t('audioConverting'), 'busy');
         const wavBlob = await transcodeToWav([initPlain, ...parts]);
-        if (userCtrl.signal.aborted) throw cancelledError();
+        if (userSignal.aborted) throw cancelledError();
         downloadBlob(`${base}.wav`, wavBlob);
       } else {
         downloadBlob(`${base}.m4a`, new Blob([initPlain, ...parts], { type: 'audio/mp4' }));
       }
       setAudioStatus(ui, `${t('audioExported')} (${format.toUpperCase()})`, 'success');
+      recordMeetingExport('audio', { format, durationMs: manifest.durationMs });
+      return { format, durationMs: manifest.durationMs };
     } catch (error) {
       runCtrl.abort(error);
+      throw error;
+    } finally {
+      runCtrl.abort(); userSignal.removeEventListener('abort', onAbort);
+    }
+  }
+
+  async function exportAudio() {
+    const ui = ensureUi(); if (!ui || ui.busy) return;
+    syncContext();
+    const userCtrl = new AbortController();
+    setBusy(ui, 'audio'); state.controller = userCtrl; setProgress(ui, 0, 0, 'audio');
+    const releaseWakeLock = acquireWakeLock();
+    try {
+      await runAudioExport(ui, userCtrl.signal, 'audio');
+    } catch (error) {
       setAudioStatus(ui, t('exportFailed', { message: error?.message || String(error) }), 'error');
     } finally {
-      runCtrl.abort(); userCtrl.signal.removeEventListener('abort', onAbort);
       await releaseWakeLock(); setBusy(ui, ''); setProgress(ui, 0, 0, 'audio'); state.controller = null;
+      syncBundleUi(ui);
+    }
+  }
+
+  async function exportBundle({ onlyMissing = false } = {}) {
+    const ui = ensureUi(); if (!ui || ui.busy) return;
+    syncContext();
+    setBundleStatus(ui, '');
+    const key = meetingRecordKey();
+    const record = findHistoryRecord(state.history, key, meetingTitle());
+    const res = record?.resources || {};
+    const selected = normalizeBundleResources(state.bundleResources);
+    const hasAudio = !ui.audioRow.hidden;
+    const visibleSelected = selected.filter((k) => k === 'transcript' || hasAudio);
+    const wanted = onlyMissing ? visibleSelected.filter((k) => !res[k]?.done) : visibleSelected;
+    const scroller = findScroller(document);
+    const canTranscript = transcriptIsReady() || (!localPanelOnly() && Boolean(scroller)) || readablePanel(scroller);
+    const canAudio = hasAudio && audioIsReady();
+    const plan = []; const skipped = [];
+    if (wanted.includes('transcript')) { if (canTranscript) plan.push('transcript'); else skipped.push(t('transcript')); }
+    if (wanted.includes('audio')) { if (canAudio) plan.push('audio'); else skipped.push(t('audio')); }
+    if (!plan.length) { setBundleStatus(ui, t('bundleNothingReady'), 'warn'); return; }
+
+    clearPartialExport();
+    ui.scrollButton.hidden = true;
+    const userCtrl = new AbortController();
+    setBusy(ui, 'bundle'); state.controller = userCtrl; setProgress(ui, 0, 0, 'bundle');
+    setBundleStatus(ui, formatBundleSummary(plan), 'busy');
+    const releaseWakeLock = acquireWakeLock();
+    let exportedCount = 0;
+    try {
+      for (let i = 0; i < plan.length; i++) {
+        if (i > 0) await abortableDelay(180, userCtrl.signal);
+        if (userCtrl.signal.aborted) throw cancelledError();
+        if (plan[i] === 'transcript') {
+          setBundleStatus(ui, `${t('transcript')}…`, 'busy');
+          const r = await runTranscriptExport(ui, userCtrl.signal, false, 'bundle');
+          if (r) exportedCount++;
+          else skipped.push(t('transcript'));
+        } else if (plan[i] === 'audio') {
+          setBundleStatus(ui, `${t('audio')}…`, 'busy');
+          await runAudioExport(ui, userCtrl.signal, 'bundle');
+          exportedCount++;
+        }
+      }
+      if (!exportedCount) setBundleStatus(ui, t('bundleNothingReady'), 'warn');
+      else if (skipped.length) setBundleStatus(ui, `${t('bundleDone')} · ${t('bundleSkipped', { items: skipped.join(', ') })}`, 'warn');
+      else setBundleStatus(ui, '');
+    } catch (error) {
+      setBundleStatus(ui, t('exportFailed', { message: error?.message || String(error) }), 'error');
+    } finally {
+      await releaseWakeLock(); setBusy(ui, ''); setProgress(ui, 0, 0, 'bundle'); state.controller = null;
+      ui.bundleStatusRow.hidden = !ui.bundleStatus.textContent;
+      syncBundleUi(ui);
     }
   }
 
@@ -1601,6 +2287,14 @@
     ui.splitButtons.forEach((b) => { b.setAttribute('aria-pressed', (b.dataset.split === 'speaker') === state.splitBySpeaker ? 'true' : 'false'); });
     ui.audioFormatButtons.forEach((b) => { b.setAttribute('aria-pressed', b.dataset.audioFormat === state.audioFormat ? 'true' : 'false'); });
     ui.audioConcurrencyButtons.forEach((b) => { b.setAttribute('aria-pressed', Number(b.dataset.concurrency) === state.audioConcurrency ? 'true' : 'false'); });
+    const bundleSet = new Set(normalizeBundleResources(state.bundleResources));
+    const tSel = bundleSet.has('transcript');
+    const aSel = bundleSet.has('audio');
+    ui.transcriptRow.dataset.selected = tSel ? 'true' : 'false';
+    ui.audioRow.dataset.selected = aSel ? 'true' : 'false';
+    ui.rowSelectButtons.forEach((b) => { b.setAttribute('aria-pressed', bundleSet.has(b.dataset.res) ? 'true' : 'false'); });
+    ui.autoToggle.dataset.active = state.autoExport ? 'true' : 'false';
+    ui.autoToggle.setAttribute('aria-pressed', state.autoExport ? 'true' : 'false');
     const fmtText = formats.map((f) => f.toUpperCase()).join('+');
     ui.transcriptBadge.textContent = state.splitBySpeaker ? `${fmtText} · ${t('splitSpeaker')}` : fmtText;
     ui.audioBadge.textContent = state.audioFormat.toUpperCase();
@@ -1612,6 +2306,406 @@
     ui.audioDrawer.hidden = !aOpen;
     ui.audioRow.dataset.open = aOpen ? 'true' : 'false';
     ui.audioToggle.setAttribute('aria-expanded', aOpen ? 'true' : 'false');
+    syncBundleUi(ui);
+  }
+
+  function renderHistoryList(ui) {
+    if (!ui) return;
+    const list = ui.historyList;
+    list.textContent = '';
+    const currentKey = meetingRecordKey();
+    const currentRec = findHistoryRecord(state.history, currentKey, meetingTitle());
+    const allCount = Object.keys(state.history || {}).length;
+    const items = sortedHistoryItems(state.history, { query: state.historyQuery });
+    ui.historyClear.hidden = !allCount;
+    ui.historyClear.textContent = state.clearConfirm ? t('historyClearConfirm') : t('historyClear');
+    ui.historyClear.dataset.confirm = state.clearConfirm ? 'true' : 'false';
+    ui.historyCopyButton.disabled = ui.historyTxtButton.disabled = ui.historyCsvButton.disabled = !items.length;
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'hist-empty';
+      empty.textContent = t('historyEmpty');
+      list.appendChild(empty);
+      return;
+    }
+    for (const item of items) {
+      const card = document.createElement('div');
+      card.className = 'hist-item';
+      const isCurrent = Boolean(currentRec && currentRec.key === item.key);
+      if (isCurrent) card.dataset.current = 'true';
+      const top = document.createElement('div');
+      top.className = 'hist-top';
+      const titleEl = document.createElement('span');
+      titleEl.className = 'hist-title';
+      titleEl.textContent = item.title || 'Meeting';
+      titleEl.title = titleEl.textContent;
+      top.appendChild(titleEl);
+      const mode = recordMode(item);
+      if (mode === 'manual' || mode === 'mixed') {
+        const badge = document.createElement('span');
+        badge.className = 'hist-mode';
+        badge.dataset.mode = mode;
+        badge.textContent = modeLabel(mode);
+        top.appendChild(badge);
+      }
+      if (isCurrent) {
+        const cur = document.createElement('span');
+        cur.className = 'hist-cur';
+        cur.textContent = t('historyCurrent');
+        top.appendChild(cur);
+      }
+      const del = document.createElement('button');
+      del.className = 'hist-del';
+      del.type = 'button';
+      del.textContent = '×';
+      setTip(del, t('historyDelete'));
+      del.addEventListener('click', () => deleteHistoryRecord(item.key));
+      top.appendChild(del);
+      const bot = document.createElement('div');
+      bot.className = 'hist-bot';
+      const time = document.createElement('span');
+      time.className = 'hist-time';
+      time.textContent = formatHistoryTime(item.updatedAt);
+      bot.appendChild(time);
+      const chips = document.createElement('span');
+      chips.className = 'hist-chips';
+      const res = item.resources || {};
+      for (const [k, label] of [['transcript', t('transcript')], ['audio', t('audio')], ['video', t('video')]]) {
+        const done = Boolean(res[k]?.done);
+        const chip = document.createElement('span');
+        chip.className = 'res-chip';
+        chip.dataset.done = done ? 'true' : 'false';
+        if (done && res[k]?.manual) chip.dataset.manual = 'true';
+        chip.textContent = `${done ? '✓' : '○'} ${label}`;
+        chips.appendChild(chip);
+      }
+      bot.appendChild(chips);
+      card.append(top, bot);
+      list.appendChild(card);
+    }
+  }
+
+  function renderHistoryPageDocument(doc, targetWin = doc?.defaultView || globalThis.window) {
+    if (!doc) return null;
+    state.history = normalizeHistory(readSetting('exportHistory', state.history));
+    let theme = detectPageTheme();
+    let query = '';
+    let modeFilter = 'all';
+    doc.title = `${t('dockTitle')} · ${t('history')}`;
+    if (doc.head) doc.head.textContent = '';
+    if (doc.body) doc.body.textContent = '';
+    const meta = doc.createElement('meta');
+    meta.setAttribute('charset', 'utf-8');
+    const style = doc.createElement('style');
+    style.textContent = `
+      :root {
+        --bg: #f4f6fb; --surface: #ffffff; --surface-alt: #f8f9fc; --border: rgba(15, 23, 42, 0.10);
+        --text: #181a24; --muted: #5d6475; --brand: #5b5fc7; --brand-hover: #4c50b5;
+        --ok: #0a6c53; --ok-bg: rgba(14, 122, 95, 0.10); --ok-bd: rgba(14, 122, 95, 0.28);
+        --man: #9a5b00; --man-bg: rgba(245, 158, 11, 0.12); --man-bd: rgba(217, 119, 6, 0.30);
+        --mix: #4c50b8; --mix-bg: rgba(91, 95, 199, 0.11); --mix-bd: rgba(91, 95, 199, 0.30);
+        --hover: rgba(91, 95, 199, 0.045); --cur: rgba(91, 95, 199, 0.075);
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.05);
+      }
+      [data-theme="dark"] {
+        --bg: #111218; --surface: #191b24; --surface-alt: #20232f; --border: rgba(255, 255, 255, 0.10);
+        --text: #f3f4f8; --muted: #98a0b3; --brand: #6c70df; --brand-hover: #7c80ea;
+        --ok: #3ecf9c; --ok-bg: rgba(62, 207, 156, 0.13); --ok-bd: rgba(62, 207, 156, 0.34);
+        --man: #f5c542; --man-bg: rgba(245, 197, 66, 0.13); --man-bd: rgba(245, 197, 66, 0.34);
+        --mix: #c7cafc; --mix-bg: rgba(91, 95, 199, 0.22); --mix-bd: rgba(139, 143, 247, 0.40);
+        --hover: rgba(255, 255, 255, 0.035); --cur: rgba(91, 95, 199, 0.13);
+        --shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 14px 32px rgba(0, 0, 0, 0.26);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+        font: 500 14px/1.5 "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 18px; }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .brand-box { display: flex; align-items: center; gap: 12px; }
+      .logo {
+        width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #6468d8 0%, #4b4fb6 100%);
+        color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
+        box-shadow: 0 4px 14px rgba(91, 95, 199, 0.32); flex: 0 0 auto;
+      }
+      h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+      .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .stat {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+        box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px;
+      }
+      .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+      .stat-val { font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .stat-val[data-tone="ok"] { color: var(--ok); }
+      .stat-val[data-tone="man"] { color: var(--man); }
+      .card {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+      }
+      .toolbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--surface-alt);
+      }
+      .tool-left, .tool-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .search {
+        height: 34px; min-width: 220px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); font: inherit; font-size: 13px;
+      }
+      .search:focus { outline: 2px solid var(--brand); outline-offset: 0; }
+      .seg {
+        display: inline-flex; padding: 2px; gap: 2px; border-radius: 8px;
+        border: 1px solid var(--border); background: var(--surface);
+      }
+      .btn {
+        height: 34px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+        transition: background-color 120ms ease, border-color 120ms ease, filter 120ms ease;
+      }
+      .btn:hover:not(:disabled) { background: var(--hover); }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .btn-seg { height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12.5px; }
+      .btn-seg[aria-pressed="true"] { background: var(--mix-bg); border-color: var(--mix-bd); color: var(--mix); }
+      .btn-primary { background: var(--brand); border-color: transparent; color: #fff; box-shadow: 0 2px 8px rgba(91, 95, 199, 0.28); }
+      .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+      .btn-primary[data-copied="true"] { background: var(--ok); }
+      .table-wrap { width: 100%; overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th {
+        padding: 11px 14px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap;
+        border-bottom: 1px solid var(--border); background: var(--surface-alt);
+      }
+      td { padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      tbody tr:last-child td { border-bottom: none; }
+      tbody tr:hover { background: var(--hover); }
+      tbody tr[data-current="true"] { background: var(--cur); }
+      .num { width: 46px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+      .title-cell { font-weight: 600; max-width: 340px; }
+      .title-row { display: flex; align-items: center; gap: 7px; }
+      .time-cell { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+      .pill {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
+        font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+      }
+      .pill[data-kind="script"] { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+      .pill[data-kind="manual"] { background: var(--man-bg); border-color: var(--man-bd); color: var(--man); }
+      .pill[data-kind="mixed"] { background: var(--mix-bg); border-color: var(--mix-bd); color: var(--mix); }
+      .pill[data-kind="cur"] { background: var(--mix-bg); border-color: var(--mix-bd); color: var(--mix); font-size: 11px; padding: 1px 6px; }
+      .muted { color: var(--muted); opacity: 0.65; }
+      .del-btn {
+        width: 26px; height: 26px; padding: 0; border-radius: 6px; border: 1px solid transparent;
+        background: transparent; color: var(--muted); font-size: 16px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .del-btn:hover { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+      .empty { padding: 48px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+      @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search { min-width: 0; flex: 1 1 160px; } }
+    `;
+    doc.head.append(meta, style);
+    doc.documentElement.dataset.theme = theme;
+
+    const el = (tag, cls, text = '') => {
+      const node = doc.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+
+    const wrap = el('div', 'wrap');
+    const top = el('header', 'top');
+    const brandBox = el('div', 'brand-box');
+    const logo = el('div', 'logo', 'T');
+    const titles = el('div');
+    titles.append(el('h1', '', `${t('dockTitle')} · ${t('history')}`), el('p', 'sub', t('pageSubtitle')));
+    brandBox.append(logo, titles);
+    const themeBtn = el('button', 'btn theme-btn', t('themeToggle'));
+    themeBtn.type = 'button';
+    themeBtn.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      doc.documentElement.dataset.theme = theme;
+    });
+    top.append(brandBox, themeBtn);
+
+    const stats = el('section', 'stats');
+    const statEls = {};
+    for (const [key, label, tone] of [
+      ['total', t('statTotal'), ''], ['transcript', t('transcript'), 'ok'],
+      ['audio', t('audio'), 'ok'], ['manual', t('statManual'), 'man'],
+    ]) {
+      const box = el('div', 'stat');
+      const val = el('div', 'stat-val', '0');
+      if (tone) val.dataset.tone = tone;
+      box.append(el('div', 'stat-label', label), val);
+      stats.appendChild(box);
+      statEls[key] = val;
+    }
+
+    const card = el('section', 'card');
+    const toolbar = el('div', 'toolbar');
+    const left = el('div', 'tool-left');
+    const search = el('input', 'search');
+    search.type = 'search';
+    search.placeholder = t('historySearch');
+    const seg = el('div', 'seg');
+    const filterButtons = [
+      ['all', t('filterAll')], ['script', t('modeScript')], ['manual', t('modeManual')],
+    ].map(([val, label]) => {
+      const b = el('button', 'btn btn-seg', label);
+      b.type = 'button';
+      b.dataset.filter = val;
+      b.setAttribute('aria-pressed', val === 'all' ? 'true' : 'false');
+      seg.appendChild(b);
+      return b;
+    });
+    left.append(search, seg);
+
+    const right = el('div', 'tool-right');
+    const copyBtn = el('button', 'btn btn-primary page-copy', t('historyCopyAi'));
+    copyBtn.type = 'button';
+    const txtBtn = el('button', 'btn page-txt', t('historyExportTxt'));
+    txtBtn.type = 'button';
+    const csvBtn = el('button', 'btn page-csv', t('historyExportCsv'));
+    csvBtn.type = 'button';
+    right.append(copyBtn, txtBtn, csvBtn);
+    toolbar.append(left, right);
+
+    const tableWrap = el('div', 'table-wrap');
+    const table = el('table');
+    const thead = el('thead');
+    const headRow = el('tr');
+    for (const col of ['#', t('colMeeting'), t('colTime'), t('transcript'), t('audio'), t('video'), t('colMode'), '']) {
+      headRow.appendChild(el('th', '', col));
+    }
+    thead.appendChild(headRow);
+    const tbody = el('tbody');
+    table.append(thead, tbody);
+    tableWrap.appendChild(table);
+    card.append(toolbar, tableWrap);
+    wrap.append(top, stats, card);
+    doc.body.appendChild(wrap);
+
+    const renderTable = () => {
+      state.history = normalizeHistory(readSetting('exportHistory', state.history));
+      const all = sortedHistoryItems(state.history);
+      statEls.total.textContent = String(all.length);
+      statEls.transcript.textContent = String(all.filter((i) => i.resources?.transcript?.done).length);
+      statEls.audio.textContent = String(all.filter((i) => i.resources?.audio?.done).length);
+      statEls.manual.textContent = String(all.filter((i) => { const m = recordMode(i); return m === 'manual' || m === 'mixed'; }).length);
+
+      const items = sortedHistoryItems(state.history, { query, mode: modeFilter });
+      copyBtn.disabled = txtBtn.disabled = csvBtn.disabled = !items.length;
+      tbody.textContent = '';
+      if (!items.length) {
+        const tr = el('tr');
+        const td = el('td', 'empty', t('historyEmpty'));
+        td.colSpan = 8;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      const curRec = findHistoryRecord(state.history, meetingRecordKey(), meetingTitle());
+      items.forEach((item, idx) => {
+        const tr = el('tr');
+        const isCurrent = Boolean(curRec && curRec.key === item.key);
+        if (isCurrent) tr.dataset.current = 'true';
+        tr.appendChild(el('td', 'num', String(idx + 1)));
+        const titleTd = el('td', 'title-cell');
+        const titleRow = el('div', 'title-row');
+        titleRow.appendChild(el('span', '', item.title || 'Meeting'));
+        if (isCurrent) {
+          const curPill = el('span', 'pill', t('historyCurrent'));
+          curPill.dataset.kind = 'cur';
+          titleRow.appendChild(curPill);
+        }
+        titleTd.appendChild(titleRow);
+        tr.appendChild(titleTd);
+        tr.appendChild(el('td', 'time-cell', formatHistoryTime(item.updatedAt, true) || '—'));
+        const res = item.resources || {};
+        for (const kind of ['transcript', 'audio', 'video']) {
+          const td = el('td');
+          const entry = res[kind];
+          if (entry?.done) {
+            const pill = el('span', 'pill', formatResourceCell(entry, kind));
+            pill.dataset.kind = entry.manual ? 'manual' : 'script';
+            td.appendChild(pill);
+          } else {
+            td.appendChild(el('span', 'muted', '—'));
+          }
+          tr.appendChild(td);
+        }
+        const modeTd = el('td');
+        const m = recordMode(item);
+        if (m) {
+          const pill = el('span', 'pill', modeLabel(m));
+          pill.dataset.kind = m;
+          modeTd.appendChild(pill);
+        } else {
+          modeTd.appendChild(el('span', 'muted', '—'));
+        }
+        tr.appendChild(modeTd);
+        const actTd = el('td');
+        const del = el('button', 'del-btn', '×');
+        del.type = 'button';
+        setTip(del, t('historyDelete'));
+        del.addEventListener('click', () => { deleteHistoryRecord(item.key); renderTable(); });
+        actTd.appendChild(del);
+        tr.appendChild(actTd);
+        tbody.appendChild(tr);
+      });
+    };
+
+    search.addEventListener('input', () => { query = search.value; renderTable(); });
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        renderTable();
+      });
+    });
+    copyBtn.addEventListener('click', async () => {
+      const items = sortedHistoryItems(state.history, { query, mode: modeFilter });
+      if (!items.length) return;
+      const ok = await copyPlainText(buildHistoryTxt(items), targetWin);
+      if (ok) {
+        copyBtn.dataset.copied = 'true';
+        copyBtn.textContent = `✓ ${t('historyCopied')}`;
+        setTimeout(() => { copyBtn.dataset.copied = 'false'; copyBtn.textContent = t('historyCopyAi'); }, 1800);
+      }
+    });
+    txtBtn.addEventListener('click', () => exportHistoryFile('txt', sortedHistoryItems(state.history, { query, mode: modeFilter }), doc));
+    csvBtn.addEventListener('click', () => exportHistoryFile('csv', sortedHistoryItems(state.history, { query, mode: modeFilter }), doc));
+
+    renderTable();
+    return { renderTable };
+  }
+
+  function openHistoryPage() {
+    const popup = globalThis.window?.open?.('', '_blank');
+    if (popup?.document) {
+      renderHistoryPageDocument(popup.document, popup);
+      popup.focus?.();
+      return popup;
+    }
+    exportHistoryFile('txt', sortedHistoryItems(state.history));
+    return null;
+  }
+
+  function syncHistoryView(ui) {
+    if (!ui) return;
+    ui.rowsView.hidden = state.historyOpen;
+    ui.historyView.hidden = !state.historyOpen;
+    ui.historyToggle.dataset.active = state.historyOpen ? 'true' : 'false';
+    ui.historyToggle.setAttribute('aria-pressed', state.historyOpen ? 'true' : 'false');
+    ui.dockTitle.textContent = state.historyOpen ? t('history') : t('dockTitle');
+    if (state.historyOpen) {
+      state.history = normalizeHistory(readSetting('exportHistory', state.history));
+      renderHistoryList(ui);
+    } else {
+      state.clearConfirm = false;
+    }
+    clampPanelPosition(ui);
   }
 
   function applyPanelPosition(ui, left, top) {
@@ -1692,7 +2786,9 @@
   function setTip(el, text) { el.title = text; el.setAttribute('aria-label', text); }
   function updateUiText() {
     const ui = state.ui; if (!ui) return;
-    ui.dockTitle.textContent = t('dockTitle');
+    ui.dockTitle.textContent = state.historyOpen ? t('history') : t('dockTitle');
+    ui.autoToggleLabel.textContent = t('autoLabel');
+    setTip(ui.autoToggle, t('autoTitle'));
     ui.transcriptName.textContent = t('transcript');
     ui.audioName.textContent = t('audio');
     ui.status.dataset.placeholder = t('transcriptWaiting');
@@ -1707,19 +2803,37 @@
     ui.exportLabel.textContent = ui.panel.dataset.task === 'transcript' ? t('exporting') : t('export');
     setTip(ui.exportButton, t('exportTitle'));
     ui.audioLabel.textContent = t('audio');
+    setTip(ui.bundleButton, t('bundleTitle'));
+    ui.bundlePromptSkip.textContent = t('dismiss');
+    ui.markManualButton.textContent = `✓ ${t('markManual')}`;
     syncAudioUi(ui, /\/stream\.aspx$/i.test(document.location.pathname));
     ui.cancelButton.textContent = t('cancel');
     ui.audioCancelButton.textContent = t('cancel');
+    ui.bundleCancelButton.textContent = t('cancel');
     ui.partialButton.textContent = t('exportPartial');
     ui.scrollButton.textContent = t('scrollAction');
+    ui.historySearch.placeholder = t('historySearch');
+    ui.historyOpenButton.textContent = `↗ ${t('historyOpenPage')}`;
+    ui.historyCopyButton.textContent = t('historyCopy');
+    ui.historyTxtButton.textContent = 'TXT';
+    ui.historyCsvButton.textContent = 'CSV';
+    setTip(ui.historyCopyButton, t('historyCopyAi'));
+    setTip(ui.historyTxtButton, t('historyExportTxt'));
+    setTip(ui.historyCsvButton, t('historyExportCsv'));
+    setTip(ui.historyToggle, state.historyOpen ? t('historyBack') : t('history'));
     setTip(ui.formatGroup, t('formatTitle'));
     setTip(ui.transcriptToggle, `${t('transcript')} · ${t('configToggle')}`);
     setTip(ui.audioToggle, `${t('audio')} · ${t('configToggle')}`);
+    ui.rowSelectButtons.forEach((b) => {
+      const name = b.dataset.res === 'transcript' ? t('transcript') : t('audio');
+      setTip(b, `${name} · ${t('bundleSelectTitle')}`);
+    });
     setTip(ui.dragHandle, t('dragTitle'));
     setTip(ui.collapseButton, t('collapseTitle'));
     setTip(ui.expandButton, t('expandTitle'));
     ui.panel.setAttribute('aria-label', t('appName'));
     syncConfigUi(ui);
+    if (state.historyOpen) renderHistoryList(ui);
   }
 
   function applyCollapsedState(ui) {
@@ -1742,6 +2856,8 @@
         :host { all: initial; }
         .panel {
           --brand: #5b5fc7; --brand-hover: #4f52b2; --brand-active: #444791; --brand-glow: rgba(91, 95, 199, 0.34);
+          --sec-brand-bg: rgba(91, 95, 199, 0.17); --sec-brand-border: rgba(139, 143, 247, 0.34); --sec-brand-text: #c9ccff;
+          --row-sel-bg: rgba(91, 95, 199, 0.085); --footer-bg: rgba(255, 255, 255, 0.032);
           --audio: #3ecf9c; --audio-bg: rgba(62, 207, 156, 0.13); --audio-border: rgba(62, 207, 156, 0.36);
           --bg: rgba(28, 28, 32, 0.92); --bg-drawer: rgba(255, 255, 255, 0.04);
           --bg-control: rgba(255, 255, 255, 0.075); --bg-hover: rgba(255, 255, 255, 0.13);
@@ -1750,12 +2866,14 @@
           --shadow: 0 12px 32px rgba(0, 0, 0, 0.40), 0 2px 6px rgba(0, 0, 0, 0.24);
           --ok: #3ecf9c; --warn: #f5c542; --err: #f4717a;
           position: fixed; right: 20px; bottom: 20px; z-index: 2147483647; display: flex; flex-direction: column;
-          width: min(344px, calc(100vw - 24px)); border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
+          width: min(364px, calc(100vw - 24px)); border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
           backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
           box-shadow: var(--shadow), inset 0 1px 0 var(--specular); color: var(--text); overflow: hidden;
-          font: 500 13px/1.3 "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+          font: 500 13px/1.35 "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .panel[data-theme="light"] {
+          --sec-brand-bg: rgba(91, 95, 199, 0.10); --sec-brand-border: rgba(91, 95, 199, 0.28); --sec-brand-text: #4c50b8;
+          --row-sel-bg: rgba(91, 95, 199, 0.055); --footer-bg: rgba(91, 95, 199, 0.025);
           --audio: #0a6c53; --audio-bg: rgba(14, 122, 95, 0.09); --audio-border: rgba(14, 122, 95, 0.30);
           --bg: rgba(252, 252, 254, 0.95); --bg-drawer: rgba(0, 0, 0, 0.028);
           --bg-control: rgba(0, 0, 0, 0.045); --bg-hover: rgba(0, 0, 0, 0.085);
@@ -1775,58 +2893,214 @@
         .panel[data-collapsed="true"][data-task="audio"] { --ring: #3ecf9c; }
         .panel[data-collapsed="true"][data-busy="true"] .expand { width: 34px; height: 34px; background: var(--brand); }
         .panel[data-collapsed="true"][data-task="audio"] .expand { background: #145a46; }
-        .panel[data-collapsed="true"][data-audio-ready="true"][data-busy="false"]::after {
+        .panel[data-collapsed="true"][data-audio-ready="true"][data-busy="false"]::after,
+        .panel[data-collapsed="true"][data-prompt="true"][data-busy="false"]::after {
           content: ""; position: absolute; top: 0; right: 0; width: 9px; height: 9px; border-radius: 999px;
           background: var(--audio); box-shadow: 0 0 0 2px var(--bg); pointer-events: none;
         }
+        .panel[data-collapsed="true"][data-prompt="true"][data-busy="false"]::after { background: #f59e0b; }
         .dock { display: flex; flex-direction: column; }
-        .head { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 6px; border-bottom: 1px solid var(--border); }
+        .head { display: flex; align-items: center; gap: 4px; padding: 5px 6px; border-bottom: 1px solid var(--border); }
+        .auto-toggle {
+          display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto;
+          height: 26px; padding: 0 8px; border-radius: 7px; background: transparent; color: var(--text-muted);
+          font-size: 11.5px; font-weight: 600; white-space: nowrap;
+        }
+        .auto-toggle:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+        .auto-toggle[data-active="true"] { background: var(--sec-brand-bg); color: var(--sec-brand-text); }
+        .auto-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+        .auto-dot { width: 6px; height: 6px; border-radius: 999px; border: 1.5px solid currentColor; box-sizing: border-box; opacity: 0.7; }
+        .auto-toggle[data-active="true"] .auto-dot { background: var(--ok); border-color: var(--ok); opacity: 1; }
+        .history-toggle {
+          display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 0 0 auto;
+          height: 26px; padding: 0 7px; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 600;
+        }
+        .history-toggle:hover, .history-toggle[data-active="true"] { background: var(--bg-hover); color: var(--text); }
+        .history-count { font-variant-numeric: tabular-nums; }
         .drag-handle {
           flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 6px; gap: 7px; border-radius: 7px;
           display: inline-flex; align-items: center; justify-content: flex-start;
           background: transparent; color: var(--text-muted); cursor: grab; touch-action: none; user-select: none;
         }
         .drag-handle:hover, .collapse:hover { background: var(--bg-hover); color: var(--text); }
-        .dock-title { font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dock-title { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .panel[data-dragging="true"] { transition: none !important; user-select: none; }
         .panel[data-dragging="true"] .drag-handle, .panel[data-dragging="true"] .expand { cursor: grabbing; }
-        .row { display: flex; flex-direction: column; position: relative; }
+        .row {
+          display: flex; flex-direction: column; position: relative;
+          transition: background-color 140ms ease, box-shadow 140ms ease;
+        }
         .row + .row { border-top: 1px solid var(--border); }
-        .row-main { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px 8px; }
+        .row[data-selected="true"] { background: var(--row-sel-bg); box-shadow: inset 3px 0 0 var(--brand); }
+        .row[data-selected="false"] .row-toggle, .row[data-selected="false"] .row-sub { opacity: 0.45; filter: saturate(0.2); }
+        .row[data-selected="false"]:hover .row-toggle, .row[data-selected="false"]:hover .row-sub { opacity: 0.78; filter: saturate(0.6); }
+        .row[data-selected="false"] .export, .row[data-selected="false"] .audio { opacity: 0.68; }
+        .row[data-selected="false"] .export:hover:not(:disabled), .row[data-selected="false"] .audio:hover:not(:disabled) { opacity: 1; }
+        .row-main { display: flex; align-items: center; gap: 6px; padding: 9px 10px 4px 10px; }
+        .row-select {
+          width: 20px; height: 20px; padding: 0; border-radius: 999px; flex: 0 0 auto;
+          display: inline-flex; align-items: center; justify-content: center;
+          background: transparent; border: 1.5px solid var(--text-muted); color: transparent; opacity: 0.68;
+        }
+        .row-select:hover:not(:disabled) { border-color: var(--brand); opacity: 1; background: rgba(91, 95, 199, 0.12); }
+        .row-select[aria-pressed="true"] {
+          background: var(--brand); border-color: var(--brand); color: #fff; opacity: 1;
+          box-shadow: 0 1px 4px rgba(91, 95, 199, 0.35);
+        }
+        .row-select:disabled { opacity: 0.62; cursor: not-allowed; }
         .row-toggle {
-          flex: 1 1 auto; min-width: 0; height: 30px; padding: 0 6px; gap: 6px; border-radius: 8px;
+          flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 6px; gap: 6px; border-radius: 7px;
           display: inline-flex; align-items: center; justify-content: flex-start; background: transparent; color: var(--text); text-align: left;
+          transition: background-color 120ms ease, opacity 140ms ease, filter 140ms ease;
         }
         .row-toggle:hover { background: var(--bg-hover); }
         .chev { flex: 0 0 auto; color: var(--text-muted); transition: transform 140ms ease; }
         .row[data-open="true"] .chev { transform: rotate(90deg); color: var(--text); }
-        .dot { width: 7px; height: 7px; border-radius: 999px; flex: 0 0 auto; border: 1.5px solid var(--text-muted); opacity: 0.55; box-sizing: border-box; }
-        .transcript-row[data-ready="true"] .dot, .transcript-row[data-state="success"] .dot { border-color: var(--ok); background: var(--ok); opacity: 1; }
-        .audio-row[data-ready="true"] .dot, .audio-row[data-state="success"] .dot { border-color: var(--audio); background: var(--audio); opacity: 1; }
-        .row[data-state="warn"] .dot { border-color: var(--warn); background: var(--warn); opacity: 1; }
-        .row[data-state="error"] .dot { border-color: var(--err); background: var(--err); opacity: 1; }
-        .row-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .row-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
         .row-badge {
-          font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
-          background: var(--bg-control); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 158px;
+          font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+          background: var(--bg-control); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;
         }
-        .row-sub { display: flex; align-items: center; gap: 8px; padding: 0 10px 8px 26px; min-height: 18px; }
+        .done-pill {
+          font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px; flex: 0 0 auto;
+          background: var(--audio-bg); border: 1px solid var(--audio-border); color: var(--audio); white-space: nowrap;
+        }
+        .done-pill[data-manual="true"] {
+          background: rgba(245, 158, 11, 0.14); border-color: rgba(217, 119, 6, 0.34); color: var(--warn);
+        }
+        .row-sub {
+          display: flex; align-items: center; gap: 7px; padding: 0 10px 9px 42px; min-height: 20px;
+          transition: opacity 140ms ease, filter 140ms ease;
+        }
+        .status-dot { width: 7px; height: 7px; border-radius: 999px; flex: 0 0 auto; border: 1.5px solid var(--text-muted); opacity: 0.55; box-sizing: border-box; }
+        .transcript-row[data-ready="true"] .status-dot, .transcript-row[data-state="success"] .status-dot { border-color: var(--ok); background: var(--ok); opacity: 1; }
+        .audio-row[data-ready="true"] .status-dot, .audio-row[data-state="success"] .status-dot { border-color: var(--audio); background: var(--audio); opacity: 1; }
+        .row[data-state="warn"] .status-dot { border-color: var(--warn); background: var(--warn); opacity: 1; }
+        .row[data-state="error"] .status-dot { border-color: var(--err); background: var(--err); opacity: 1; }
         .status, .audio-status {
-          flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 400; line-height: 1.4;
+          flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 400; line-height: 1.45;
           font-variant-numeric: tabular-nums; color: var(--text-muted);
         }
-        .status:empty::before, .audio-status:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.78; }
+        .status:empty::before, .audio-status:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.8; }
         .status[data-state="busy"], .audio-status[data-state="busy"] { color: var(--text); }
         .status[data-state="success"], .audio-status[data-state="success"] { color: var(--ok); }
         .status[data-state="warn"], .audio-status[data-state="warn"] { color: var(--warn); }
         .status[data-state="error"], .audio-status[data-state="error"] { color: var(--err); }
-        .drawer { display: flex; flex-direction: column; gap: 7px; margin: 2px 10px 8px; padding: 8px 10px; border-radius: 9px; background: var(--bg-drawer); border: 1px solid var(--border); }
+        .drawer { display: flex; flex-direction: column; gap: 7px; margin: 0 10px 9px; padding: 8px 10px; border-radius: 9px; background: var(--bg-drawer); border: 1px solid var(--border); }
         .cfg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
-        .cfg-label { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
-        .cfg-value { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+        .cfg-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+        .cfg-value { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+        .bundle-footer {
+          display: flex; flex-direction: column; position: relative; border-top: 1px solid var(--border);
+          background: var(--footer-bg); padding: 10px; gap: 8px;
+        }
+        .bundle-footer[data-prompt="true"] {
+          background: rgba(91, 95, 199, 0.11); border-top-color: rgba(91, 95, 199, 0.34);
+        }
+        .bundle-prompt { display: flex; align-items: center; gap: 7px; padding: 0 2px; }
+        .bundle-prompt-dot {
+          width: 8px; height: 8px; border-radius: 999px; flex: 0 0 auto; background: #f59e0b;
+          box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.22);
+        }
+        .bundle-prompt-text { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--text); }
+        .prompt-skip {
+          flex: 0 0 auto; height: 24px; padding: 0 8px; border-radius: 6px; background: var(--bg-control);
+          border-color: var(--border); color: var(--text-muted); font-size: 12px; font-weight: 600; white-space: nowrap;
+        }
+        .prompt-skip:hover { background: var(--bg-hover); color: var(--text); }
+        .bundle-action-row { display: flex; align-items: stretch; gap: 8px; }
+        .bundle-export {
+          flex: 1 1 auto; min-width: 0; height: auto; min-height: 48px; padding: 8px 14px; border-radius: 10px;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+          background: linear-gradient(180deg, #6266d4 0%, #5256bd 100%); border-color: rgba(255, 255, 255, 0.14);
+          color: #fff; box-shadow: 0 3px 12px rgba(91, 95, 199, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        .bundle-export:hover:not(:disabled) { filter: brightness(1.06); }
+        .bundle-export:active:not(:disabled) { transform: scale(0.985); }
+        .bundle-export:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+        .bundle-footer[data-done="true"][data-prompt="false"] .bundle-export:not(:disabled) {
+          background: var(--audio-bg); border-color: var(--audio-border); color: var(--audio); box-shadow: none;
+        }
+        .bundle-footer[data-done="true"][data-manual="true"][data-prompt="false"] .bundle-export:not(:disabled) {
+          background: rgba(245, 158, 11, 0.13); border-color: rgba(217, 119, 6, 0.34); color: var(--warn);
+        }
+        .bundle-footer[data-done="true"][data-prompt="false"] .bundle-export .bundle-icon { display: none; }
+        .bundle-footer[data-done="true"][data-prompt="false"] .bundle-export .bundle-check-icon { display: inline-flex; }
+        .bundle-footer[data-done="true"][data-prompt="false"] .bundle-plan-summary { color: var(--text-muted); opacity: 0.95; }
+        .panel[data-task="bundle"] .bundle-export:disabled {
+          cursor: wait; opacity: 0.95; background: linear-gradient(180deg, #6266d4 0%, #5256bd 100%); color: #fff;
+        }
+        .panel[data-task="bundle"] .bundle-export .spinner { display: inline-block; animation: spin 0.85s linear infinite; }
+        .panel[data-task="bundle"] .bundle-export .bundle-icon,
+        .panel[data-task="bundle"] .bundle-export .bundle-check-icon { display: none; }
+        .bundle-btn-top { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+        .bundle-icon { display: inline-flex; align-items: center; }
+        .bundle-check-icon { display: none; align-items: center; }
+        .bundle-plan-summary {
+          font-size: 12px; font-weight: 500; line-height: 1.3; opacity: 0.88; max-width: 100%;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+        }
+        .bundle-cancel {
+          flex: 0 0 auto; height: auto; min-height: 48px; padding: 0 12px; border-radius: 10px;
+          background: var(--bg-control); border-color: var(--border); color: var(--err); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+        }
+        .bundle-cancel:hover { background: var(--bg-hover); }
+        .mark-manual {
+          width: 100%; height: 28px; padding: 0 10px; border-radius: 7px; background: transparent;
+          border-color: var(--border); color: var(--text-muted); font-size: 12px; font-weight: 600;
+          display: inline-flex; align-items: center; justify-content: center;
+        }
+        .mark-manual:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+        .mark-manual:disabled { opacity: 0.45; cursor: not-allowed; }
+        .bundle-status-row { display: flex; align-items: center; padding: 0 2px; }
+        .bundle-status { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 500; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+        .bundle-status[data-state="busy"] { color: var(--text); }
+        .bundle-status[data-state="success"] { color: var(--ok); }
+        .bundle-status[data-state="warn"] { color: var(--warn); }
+        .bundle-status[data-state="error"] { color: var(--err); }
+        .bundle-footer .bundle-progress { margin: 2px -10px -10px; width: calc(100% + 20px); }
+        .res-chip {
+          font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+          background: var(--bg-control); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap;
+        }
+        .res-chip[data-done="true"] { background: var(--audio-bg); border-color: var(--audio-border); color: var(--audio); }
+        .res-chip[data-done="true"][data-manual="true"] { background: rgba(245, 158, 11, 0.14); border-color: rgba(217, 119, 6, 0.34); color: var(--warn); }
+        .history-view { display: flex; flex-direction: column; }
+        .hist-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px 6px; }
+        .hist-tools { display: flex; align-items: center; gap: 5px; padding: 0 10px 8px; border-bottom: 1px solid var(--border); }
+        .hist-tool {
+          height: 26px; padding: 0 9px; border-radius: 6px; background: var(--bg-control); border-color: var(--border);
+          color: var(--text-muted); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+        }
+        .hist-tool:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+        .hist-tool:disabled { opacity: 0.45; cursor: not-allowed; }
+        .hist-open-page { flex: 1 1 auto; background: var(--sec-brand-bg); border-color: var(--sec-brand-border); color: var(--sec-brand-text); }
+        .hist-copy[data-copied="true"] { background: var(--audio-bg); border-color: var(--audio-border); color: var(--audio); }
+        .hist-mode { font-size: 10.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: rgba(245, 158, 11, 0.16); color: var(--warn); white-space: nowrap; }
+        .hist-search {
+          flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 9px; border-radius: 7px; box-sizing: border-box;
+          border: 1px solid var(--border); background: var(--bg-control); color: var(--text); font: inherit; font-size: 12.5px;
+        }
+        .hist-search:focus { outline: 2px solid var(--brand); outline-offset: 0; }
+        .hist-clear { height: 28px; padding: 0 9px; border-radius: 7px; background: var(--bg-control); border-color: var(--border); color: var(--text-muted); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+        .hist-clear:hover { background: var(--bg-hover); color: var(--text); }
+        .hist-clear[data-confirm="true"] { color: var(--err); border-color: var(--err); }
+        .hist-list { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; }
+        .hist-empty { padding: 24px 12px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+        .hist-item { display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+        .hist-item:last-child { border-bottom: none; }
+        .hist-item[data-current="true"] { background: var(--row-sel-bg); }
+        .hist-top { display: flex; align-items: center; gap: 6px; }
+        .hist-title { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hist-cur { font-size: 10.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: var(--sec-brand-bg); color: var(--sec-brand-text); white-space: nowrap; }
+        .hist-del { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border-radius: 5px; background: transparent; color: var(--text-muted); font-size: 14px; line-height: 1; flex: 0 0 auto; }
+        .hist-del:hover { background: var(--bg-hover); color: var(--err); }
+        .hist-bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+        .hist-time { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .hist-chips { display: inline-flex; align-items: center; gap: 4px; }
         button {
-          height: 30px; border: 1px solid transparent; border-radius: 8px; color: var(--text); font: inherit; cursor: pointer;
-          transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease, opacity 120ms ease;
+          height: 28px; border: 1px solid transparent; border-radius: 8px; color: var(--text); font: inherit; cursor: pointer;
+          transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease, opacity 120ms ease, filter 120ms ease;
         }
         button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
         .format-group, .seg-group {
@@ -1834,8 +3108,8 @@
           border: 1px solid var(--border); border-radius: 7px; background: var(--bg-control);
         }
         .format-option, .seg-option {
-          height: 22px; padding: 0 7px; border-radius: 5px; background: transparent; color: var(--text-muted);
-          font-size: 11px; font-weight: 600; white-space: nowrap;
+          height: 23px; padding: 0 8px; border-radius: 5px; background: transparent; color: var(--text-muted);
+          font-size: 11.5px; font-weight: 600; white-space: nowrap;
         }
         .format-option { letter-spacing: 0.02em; text-transform: uppercase; }
         .format-option:hover:not(:disabled), .seg-option:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
@@ -1845,10 +3119,10 @@
         .panel .audio-row .seg-option[aria-pressed="true"] { background: var(--audio-bg); border-color: var(--audio-border); color: var(--audio); }
         .format-option:disabled, .seg-option:disabled, .collection-action:disabled, .export:disabled, .audio:disabled { opacity: 0.5; cursor: not-allowed; }
         .export, .audio, .collapse, .expand { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-        .export, .audio { gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; min-width: 72px; padding: 0 11px; }
-        .export { background: var(--brand); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); }
-        .export:hover:not(:disabled) { background: var(--brand-hover); }
-        .export:active:not(:disabled) { background: var(--brand-active); transform: scale(0.98); }
+        .export, .audio { gap: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; min-width: 62px; padding: 0 9px; }
+        .export { background: var(--sec-brand-bg); border-color: var(--sec-brand-border); color: var(--sec-brand-text); }
+        .export:hover:not(:disabled) { filter: brightness(1.08); }
+        .export:active:not(:disabled) { transform: scale(0.98); }
         .audio { background: var(--bg-control); border: 1px dashed var(--border); color: var(--text-muted); }
         .audio[data-ready="true"], .panel[data-task="audio"] .audio:disabled { border-style: solid; background: var(--audio-bg); border-color: var(--audio-border); color: var(--audio); }
         .audio:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
@@ -1856,11 +3130,11 @@
         .audio:active:not(:disabled) { transform: scale(0.98); }
         .audio-icon, .download-icon { display: inline-flex; align-items: center; }
         .spinner { display: none; width: 13px; height: 13px; box-sizing: border-box; border: 1.8px solid currentColor; border-right-color: transparent; border-radius: 999px; }
-        .panel[data-task="transcript"] .export:disabled { cursor: wait; opacity: 0.88; }
+        .panel[data-task="transcript"] .export:disabled { cursor: wait; opacity: 0.92; }
         .panel[data-task="audio"] .audio:disabled { cursor: wait; opacity: 0.94; }
         .panel[data-task="transcript"] .export .spinner, .panel[data-task="audio"] .audio .spinner { display: inline-block; animation: spin 0.85s linear infinite; }
         .panel[data-task="transcript"] .export .download-icon, .panel[data-task="audio"] .audio .audio-icon { display: none; }
-        .collection-action { margin: 0 10px 8px; padding: 5px 10px; height: auto; min-height: 28px; background: var(--bg-control); border-color: var(--border); white-space: normal; font-size: 11.5px; font-weight: 600; color: var(--warn); }
+        .collection-action { margin: 0 10px 8px; padding: 6px 10px; height: auto; min-height: 28px; background: var(--bg-control); border-color: var(--border); white-space: normal; font-size: 12px; font-weight: 600; color: var(--warn); }
         .collection-action:hover:not(:disabled), .cancel:hover, .audio-cancel:hover { background: var(--bg-hover); }
         .collapse { width: 26px; height: 26px; padding: 0; border-radius: 7px; background: transparent; color: var(--text-muted); }
         .expand { width: 40px; height: 40px; padding: 0; border-radius: 999px; background: transparent; color: #fff; touch-action: none; user-select: none; }
@@ -1870,8 +3144,8 @@
         .audio-progress-fill { background: linear-gradient(90deg, var(--audio) 0%, #6ee7b7 100%); }
         .progress[data-mode="indeterminate"] .progress-fill { animation: slide 1.2s ease-in-out infinite; }
         .cancel, .audio-cancel {
-          flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 6px;
-          background: var(--bg-control); border-color: var(--border); color: var(--err); font-size: 11px; font-weight: 600; white-space: nowrap;
+          flex: 0 0 auto; height: 24px; padding: 0 8px; border-radius: 6px;
+          background: var(--bg-control); border-color: var(--border); color: var(--err); font-size: 11.5px; font-weight: 600; white-space: nowrap;
         }
         [hidden] { display: none !important; }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -1883,7 +3157,7 @@
           @keyframes enter { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
         }
       </style>
-      <div class="panel" role="toolbar" data-theme="${theme}" data-busy="false" data-task="" data-audio-ready="false" data-transcript-ready="false" data-collapsed="false" data-dragging="false">
+      <div class="panel" role="toolbar" data-theme="${theme}" data-busy="false" data-task="" data-audio-ready="false" data-transcript-ready="false" data-prompt="false" data-collapsed="false" data-dragging="false">
         <div class="dock">
           <div class="head">
             <button class="drag-handle" type="button">
@@ -1894,17 +3168,29 @@
               </svg>
               <span class="dock-title"></span>
             </button>
+            <button class="auto-toggle" type="button" aria-pressed="true" data-active="true">
+              <span class="auto-dot" aria-hidden="true"></span>
+              <span class="auto-toggle-label"></span>
+            </button>
+            <button class="history-toggle" type="button" aria-pressed="false" data-active="false">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.75V8l2.25 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="history-count" hidden></span>
+            </button>
             <button class="collapse" type="button" aria-expanded="true">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             </button>
           </div>
-          <section class="row transcript-row" data-open="false" data-ready="false" data-state="idle">
+          <div class="rows-view">
+          <section class="row transcript-row" data-open="false" data-ready="false" data-state="idle" data-selected="true" data-exported="false">
             <div class="row-main">
+              <button class="row-select" type="button" data-res="transcript" aria-pressed="true">
+                <svg class="check-icon" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
               <button class="row-toggle transcript-toggle" type="button" aria-expanded="false">
                 <svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M3.25 2L6.75 5L3.25 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span class="dot" aria-hidden="true"></span>
                 <span class="row-name transcript-name"></span>
                 <span class="row-badge transcript-badge"></span>
+                <span class="done-pill transcript-done" hidden></span>
               </button>
               <button class="export" type="button">
                 <span class="download-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.25v7.5m0 0L5.25 7M8 9.75L10.75 7M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -1913,6 +3199,7 @@
               </button>
             </div>
             <div class="row-sub">
+              <span class="status-dot" aria-hidden="true"></span>
               <div class="status" role="status" aria-live="polite" data-state="idle"></div>
               <button class="cancel" type="button" hidden></button>
             </div>
@@ -1937,13 +3224,16 @@
             <button class="collection-action scroll-export" type="button" hidden></button>
             <div class="progress" hidden data-mode="determinate"><div class="progress-fill"></div></div>
           </section>
-          <section class="row audio-row" data-open="false" data-ready="false" data-state="idle" hidden>
+          <section class="row audio-row" data-open="false" data-ready="false" data-state="idle" data-selected="true" data-exported="false" hidden>
             <div class="row-main">
+              <button class="row-select" type="button" data-res="audio" aria-pressed="true">
+                <svg class="check-icon" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
               <button class="row-toggle audio-toggle" type="button" aria-expanded="false">
                 <svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M3.25 2L6.75 5L3.25 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span class="dot" aria-hidden="true"></span>
                 <span class="row-name audio-name"></span>
                 <span class="row-badge audio-badge"></span>
+                <span class="done-pill audio-done" hidden></span>
               </button>
               <button class="audio" type="button" data-ready="false" hidden>
                 <span class="audio-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 6.5v3M5.5 4v8M8.5 2.5v11M11.5 5v6M14 7v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
@@ -1952,6 +3242,7 @@
               </button>
             </div>
             <div class="row-sub">
+              <span class="status-dot" aria-hidden="true"></span>
               <div class="audio-status" role="status" aria-live="polite" data-state="idle"></div>
               <button class="audio-cancel" type="button" hidden></button>
             </div>
@@ -1978,6 +3269,44 @@
             </div>
             <div class="progress audio-progress" hidden data-mode="determinate"><div class="progress-fill audio-progress-fill"></div></div>
           </section>
+          <section class="bundle-footer" data-done="false" data-prompt="false">
+            <div class="bundle-prompt" hidden>
+              <span class="bundle-prompt-dot" aria-hidden="true"></span>
+              <span class="bundle-prompt-text"></span>
+              <button class="prompt-skip" type="button"></button>
+            </div>
+            <div class="bundle-action-row">
+              <button class="bundle-export" type="button">
+                <span class="bundle-btn-top">
+                  <span class="bundle-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8.8 1.75L3.5 9h4l-.8 5.25L12.5 7h-4l.3-5.25Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+                  <span class="bundle-check-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span class="bundle-label"></span>
+                </span>
+                <span class="bundle-plan-summary"></span>
+              </button>
+              <button class="bundle-cancel" type="button" hidden></button>
+            </div>
+            <button class="mark-manual" type="button"></button>
+            <div class="bundle-status-row" hidden>
+              <div class="bundle-status" role="status" aria-live="polite" data-state="idle"></div>
+            </div>
+            <div class="progress bundle-progress" hidden data-mode="determinate"><div class="progress-fill bundle-progress-fill"></div></div>
+          </section>
+          </div>
+          <div class="history-view" hidden>
+            <div class="hist-bar">
+              <input class="hist-search" type="search" />
+              <button class="hist-clear" type="button" data-confirm="false" hidden></button>
+            </div>
+            <div class="hist-tools">
+              <button class="hist-tool hist-open-page" type="button"></button>
+              <button class="hist-tool hist-copy" type="button"></button>
+              <button class="hist-tool hist-txt" type="button"></button>
+              <button class="hist-tool hist-csv" type="button"></button>
+            </div>
+            <div class="hist-list"></div>
+          </div>
         </div>
         <button class="expand" type="button" hidden aria-expanded="false">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 3A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3h-9ZM6.5 7h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5Zm0 3h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5Zm0 3h4.5a.75.75 0 0 1 0 1.5H6.5a.75.75 0 0 1 0-1.5Z" fill="currentColor"/></svg>
@@ -1987,20 +3316,33 @@
     const ui = state.ui = {
       host, shadow, panel: q('.panel'), dock: q('.dock'), dockTitle: q('.dock-title'),
       dragHandle: q('.drag-handle'), collapseButton: q('.collapse'), expandButton: q('.expand'),
+      autoToggle: q('.auto-toggle'), autoToggleLabel: q('.auto-toggle-label'),
+      historyToggle: q('.history-toggle'), historyCount: q('.history-count'),
+      rowsView: q('.rows-view'), historyView: q('.history-view'),
+      historySearch: q('.hist-search'), historyClear: q('.hist-clear'), historyList: q('.hist-list'),
+      historyOpenButton: q('.hist-open-page'), historyCopyButton: q('.hist-copy'),
+      historyTxtButton: q('.hist-txt'), historyCsvButton: q('.hist-csv'),
+      rowSelectButtons: [...shadow.querySelectorAll('.row-select')],
       transcriptRow: q('.transcript-row'), transcriptToggle: q('.transcript-toggle'), transcriptName: q('.transcript-name'),
-      transcriptBadge: q('.transcript-badge'), transcriptDrawer: q('.transcript-drawer'),
+      transcriptBadge: q('.transcript-badge'), transcriptDone: q('.transcript-done'), transcriptDrawer: q('.transcript-drawer'),
       formatLabel: q('.format-label'), formatGroup: q('.format-group'), formatButtons: [...shadow.querySelectorAll('.format-option')],
       splitLabel: q('.split-label'), splitButtons: [...shadow.querySelectorAll('.split-option')],
       exportButton: q('.export'), exportLabel: q('.export-label'), cancelButton: q('.cancel'),
       partialButton: q('.partial-export'), scrollButton: q('.scroll-export'),
       progress: q('.progress'), progressFill: q('.progress-fill'), status: q('.status'),
       audioRow: q('.audio-row'), audioToggle: q('.audio-toggle'), audioName: q('.audio-name'),
-      audioBadge: q('.audio-badge'), audioDrawer: q('.audio-drawer'),
+      audioBadge: q('.audio-badge'), audioDone: q('.audio-done'), audioDrawer: q('.audio-drawer'),
       audioFormatLabel: q('.audio-format-label'), audioFormatButtons: [...shadow.querySelectorAll('.audio-format-option')],
       audioParallelLabel: q('.audio-parallel-label'), audioConcurrencyButtons: [...shadow.querySelectorAll('.audio-concurrency-option')],
       audioStreamLabel: q('.audio-stream-label'), audioSpecRow: q('.audio-spec-row'), audioSpec: q('.audio-spec'),
       audioButton: q('.audio'), audioLabel: q('.audio-label'), audioCancelButton: q('.audio-cancel'),
       audioProgress: q('.audio-progress'), audioProgressFill: q('.audio-progress-fill'), audioStatus: q('.audio-status'),
+      bundleFooter: q('.bundle-footer'), bundleButton: q('.bundle-export'), bundleLabel: q('.bundle-label'),
+      bundlePlanSummary: q('.bundle-plan-summary'), bundleCancelButton: q('.bundle-cancel'),
+      markManualButton: q('.mark-manual'),
+      bundleStatusRow: q('.bundle-status-row'), bundleStatus: q('.bundle-status'),
+      bundlePrompt: q('.bundle-prompt'), bundlePromptText: q('.bundle-prompt-text'), bundlePromptSkip: q('.prompt-skip'),
+      bundleProgress: q('.bundle-progress'), bundleProgressFill: q('.bundle-progress-fill'),
       busy: false,
     };
 
@@ -2011,12 +3353,64 @@
     };
     ui.transcriptToggle.addEventListener('click', () => toggleConfig('transcript'));
     ui.audioToggle.addEventListener('click', () => toggleConfig('audio'));
+    ui.autoToggle.addEventListener('click', () => {
+      state.autoExport = !state.autoExport;
+      writeSetting('autoExport', state.autoExport);
+      syncConfigUi(ui);
+    });
+    ui.historyToggle.addEventListener('click', () => {
+      state.historyOpen = !state.historyOpen;
+      syncHistoryView(ui);
+      setTip(ui.historyToggle, state.historyOpen ? t('historyBack') : t('history'));
+    });
+    ui.historySearch.addEventListener('input', () => {
+      state.historyQuery = ui.historySearch.value;
+      renderHistoryList(ui);
+    });
+    ui.historyClear.addEventListener('click', () => {
+      if (!state.clearConfirm) { state.clearConfirm = true; renderHistoryList(ui); return; }
+      clearExportHistory();
+    });
+    ui.historyOpenButton.addEventListener('click', openHistoryPage);
+    ui.historyCopyButton.addEventListener('click', async () => {
+      const items = sortedHistoryItems(state.history, { query: state.historyQuery });
+      if (!items.length) return;
+      if (await copyPlainText(buildHistoryTxt(items), globalThis.window)) {
+        ui.historyCopyButton.dataset.copied = 'true';
+        ui.historyCopyButton.textContent = `✓ ${t('historyCopied')}`;
+        setTimeout(() => { ui.historyCopyButton.dataset.copied = 'false'; ui.historyCopyButton.textContent = t('historyCopy'); }, 1600);
+      }
+    });
+    ui.historyTxtButton.addEventListener('click', () => exportHistoryFile('txt', sortedHistoryItems(state.history, { query: state.historyQuery })));
+    ui.historyCsvButton.addEventListener('click', () => exportHistoryFile('csv', sortedHistoryItems(state.history, { query: state.historyQuery })));
+    ui.markManualButton.addEventListener('click', () => {
+      if (ui.busy) return;
+      markMeetingManual();
+    });
     ui.cancelButton.addEventListener('click', () => state.controller?.abort());
     ui.audioCancelButton.addEventListener('click', () => state.controller?.abort());
+    ui.bundleCancelButton.addEventListener('click', () => state.controller?.abort());
     ui.exportButton.addEventListener('click', () => exportTranscript());
     ui.audioButton.addEventListener('click', exportAudio);
+    ui.bundleButton.addEventListener('click', () => exportBundle({ onlyMissing: ui.bundleFooter.dataset.prompt === 'true' }));
+    ui.bundlePromptSkip.addEventListener('click', () => {
+      state.dismissedPrompts.add(meetingRecordKey());
+      syncBundleUi(ui);
+    });
     ui.scrollButton.addEventListener('click', () => exportTranscript(true));
     ui.partialButton.addEventListener('click', exportPartialTranscript);
+    ui.rowSelectButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const res = button.dataset.res;
+        if (!BUNDLE_RESOURCES.includes(res)) return;
+        const current = normalizeBundleResources(state.bundleResources);
+        const exists = current.includes(res);
+        if (exists && current.length <= 1) return;
+        state.bundleResources = normalizeBundleResources(exists ? current.filter((item) => item !== res) : [...current, res]);
+        writeSetting('bundleResources', state.bundleResources);
+        syncConfigUi(ui);
+      });
+    });
     ui.formatButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const format = button.dataset.format;
@@ -2159,12 +3553,16 @@
         state.prepared = null; clearPartialExport(); ui.scrollButton.hidden = true;
         ui.panel.dataset.transcriptReady = ui.transcriptRow.dataset.ready = 'false';
         if (!ui.busy && (hadPrepared || !ui.status.textContent)) setStatus(ui, t('noTranscript'), 'warn');
+        syncBundleUi(ui);
         return;
       }
     }
     if (ui.busy) return;
     const previous = state.prepared;
-    if (previous && previous.scroller === scroller && !state.streamDirty) return;
+    if (previous && previous.scroller === scroller && !state.streamDirty) {
+      syncBundleUi(ui);
+      return;
+    }
     state.streamDirty = false;
     const prepared = prepareStream(scroller);
     if (prepared) {
@@ -2179,6 +3577,7 @@
       ui.panel.dataset.transcriptReady = ui.transcriptRow.dataset.ready = 'false';
       setStatus(ui, '');
     }
+    syncBundleUi(ui);
   }
   function scheduleInstall() {
     if (state.installTimer) return;
@@ -2193,6 +3592,10 @@
     state.audioFormat = AUDIO_FORMATS.includes(savedAudioFormat) ? savedAudioFormat : 'm4a';
     const savedConcurrency = Number(readSetting('audioConcurrency', 6));
     state.audioConcurrency = AUDIO_CONCURRENCIES.includes(savedConcurrency) ? savedConcurrency : 6;
+    state.bundleResources = normalizeBundleResources(readSetting('bundleResources', BUNDLE_RESOURCES));
+    const savedAuto = readSetting('autoExport', true);
+    state.autoExport = savedAuto === undefined || savedAuto === null ? true : Boolean(savedAuto);
+    state.history = normalizeHistory(readSetting('exportHistory', {}));
     const savedPosition = readSetting('panelPosition', null);
     state.position = savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)
       ? { left: savedPosition.left, top: savedPosition.top }
@@ -2223,6 +3626,7 @@
     formatTimestamp, parseVttTranscript, findTranscriptUrl, findNativeTranscript, normalizeNativeTranscript, parseVisibleEntries,
     checkCompleteness, collectTranscriptFromDom, nativeMatchesDom, makeTxt, makeVtt, sanitizeFilename, bootstrap,
     parseAudioManifest, audioTemplateUrl, importAudioKey, decryptAudioSegment, readHeaderValue, pageAudioKey,
-    countSpeakers, buildExportFiles, encodeWav,
+    countSpeakers, buildExportFiles, encodeWav, normalizeBundleResources, meetingRecordKey, findHistoryRecord,
+    recordMode, buildHistoryTxt, buildHistoryCsv, renderHistoryPageDocument,
   };
 });

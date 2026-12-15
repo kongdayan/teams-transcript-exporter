@@ -780,6 +780,7 @@ test('Stream prepares in the background and exports all rows during playback wit
   b.attach(); await b.clock.advance(250);
   assert.match(b.shadow.querySelector('.status').textContent, /Ready.*3/);
   assert.equal(b.downloads.length, 0);
+  assert.equal(b.saved.size, 0, 'background preparation must not write storage');
   const result = await exportJson(b);
   assert.equal(result.source, 'memory'); assert.equal(result.count, 3); assert.equal(result.complete, true);
   assert.deepEqual(result.entries.map(e => e.text), ['Hello', 'Hello', 'Transcription stopped']);
@@ -787,7 +788,9 @@ test('Stream prepares in the background and exports all rows during playback wit
   assert.equal(result.entries[2].kind, 'event');
   assert.equal(result.entries[0].endMs, 1000);
   assert.equal(JSON.parse(Buffer.from(await b.blobs[0].arrayBuffer()).toString('utf8')).count, 3);
-  assert.equal(b.scrolls(), 0); assert.equal(b.getFetchCount(), 0); assert.equal(b.saved.size, 0);
+  assert.equal(b.scrolls(), 0); assert.equal(b.getFetchCount(), 0);
+  assert.deepEqual([...b.saved.keys()], ['exportHistory']);
+  assert.doesNotMatch(JSON.stringify(b.saved.get('exportHistory')), /Hello|Transcription stopped/);
 });
 
 test('memory exports three formats, skips events in VTT and preserves repeated speech', async (t) => {
