@@ -139,7 +139,7 @@ This script follows a strict **least-privilege** permission model enforced by au
 
 The published userscript is intentionally readable with **zero build step** and **zero runtime dependencies**. The suite includes **92+ regression tests**. Pull-request CI runs tests across Node 22 & 24, with separate policy and performance jobs:
 
-Runtime bundle budgets: **100 KB raw / 30 KB gzip**.
+Runtime bundle budgets: **136 KB raw / 36 KB gzip**.
 
 ```bash
 npm ci
