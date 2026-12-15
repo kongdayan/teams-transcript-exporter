@@ -1,14 +1,18 @@
 ## Teams Meeting Exporter
 
-**Téléchargez la transcription sans faire défiler la page.** Sur les pages SharePoint Stream compatibles, la préparation se fait pendant la lecture.
+**Exportez en un clic les transcriptions Teams et l’audio des enregistrements SharePoint Stream — sans faire défiler la page.** Cochez les éléments souhaités pour sauvegarder **TXT / VTT / JSON** (avec découpage par intervenant en option) et l’audio **M4A / WAV**, avec détection automatique, marquage manuel et **tableau d’historique prêt pour l’IA**.
 
 1. Installez [Tampermonkey](https://www.tampermonkey.net/), cliquez sur **Installer ce script** en haut de cette page et confirmez dans Tampermonkey.
-2. Actualisez le récapitulatif Teams ou l’enregistrement Stream et ouvrez la transcription.
-3. Dès que **Prêt** apparaît, choisissez **TXT** pour les notes, **VTT** pour les sous-titres ou **JSON** pour les données. Cliquez sur **Exporter**. Vous pouvez choisir plusieurs formats.
+2. Actualisez le récapitulatif Teams ou l’enregistrement Stream et ouvrez la transcription (lancez la lecture ou actualisez une fois sur Stream pour charger l’audio).
+3. Cochez **Transcription** et/ou **Audio** (cliquez sur le titre d’une ligne pour régler **TXT / VTT / JSON**, le découpage par intervenant ou **M4A / WAV**), puis cliquez sur le bouton **Export en un clic**.
+4. **Détection auto & marquage manuel** : les réunions déjà exportées restent silencieuses. Pour une ancienne réunion déjà sauvegardée, cliquez sur **Déjà téléchargé ? Marquer manuel**.
+5. **Vue tableau (`🕒`)** : filtrez par **Script / Manuel**, copiez en un clic le tableau Markdown (**Copier pour IA**) ou exportez en **TXT / CSV**.
 
 Si **Prêt** n’apparaît pas, essayez **Exporter**. Si **Collecter par défilement** est proposé, mettez la vidéo en pause et gardez l’onglet au premier plan.
 
-![Export TXT et VTT sans défilement](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
+![Panneau clair et sombre avec export en un clic et détection auto](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/ui-showcase.png)
+
+![Tableau d’historique local prêt à copier pour IA ou exporter en TXT / CSV](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/history-table.png)
 
 ### À copier dans un assistant IA capable de piloter le navigateur
 
@@ -24,6 +28,6 @@ Vérifie dans le tableau de bord qu’une seule copie est active et indique sa v
 Arrête-toi en cas de restriction. N’ouvre aucune réunion et ne télécharge rien de la réunion.
 ```
 
-Les fichiers sont créés dans le navigateur. Ne conservez que les transcriptions autorisées. L’export audio et vidéo et l’analyse par IA sont prévus.
+Les fichiers et métadonnées d’historique sont créés localement dans le navigateur. Ne conservez que les contenus autorisés. L’export vidéo et l’analyse IA intégrée sont prévus.
 
 [GitHub](https://github.com/kongdayan/teams-transcript-exporter) · MIT · wild goose · Projet indépendant, sans affiliation avec Microsoft.

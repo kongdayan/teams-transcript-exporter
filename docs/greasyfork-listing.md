@@ -1,6 +1,6 @@
 # Teams Meeting Exporter · Greasy Fork listing guide
 
-Maintain the [six Markdown descriptions](greasyfork/) together. Lead with the no-scroll workflow on supported Stream panels, followed by format choices, the scrolling fallback and a localized browser-agent prompt. Keep the script name, namespace, author and ID stable. Use synthetic examples in every screenshot and demo. Identify audio, video and AI features as future plans.
+Maintain the [six Markdown descriptions](greasyfork/) together. Lead with one-click transcript (TXT / VTT / JSON, optional split by speaker) and SharePoint Stream audio (M4A / WAV) export without scrolling, followed by auto-detect, manual completion mark, the AI-ready export history table, the scrolling fallback, and a localized browser-agent prompt. Keep the script name, namespace, author and ID stable. Use synthetic examples in every screenshot and demo. Identify video export and built-in AI analysis as future plans.
 
 Greasy Fork supports syncing the userscript source and localized **Additional Info (Markdown)** from separate GitHub `main` URLs. Configure and verify each field separately; a source-code sync does not prove that descriptions have updated.
 

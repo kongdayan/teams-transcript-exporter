@@ -1,6 +1,6 @@
 # Teams Meeting Exporter
 
-> A userscript by wild goose for saving Microsoft Teams and SharePoint Stream transcripts as TXT, VTT or JSON. Supported Stream panels prepare the transcript without scrolling. Audio export, video export and AI analysis are planned.
+> A userscript by wild goose for saving Microsoft Teams and SharePoint Stream transcripts (TXT, VTT, JSON, optional split by speaker) and Stream recording audio (M4A, WAV) in one click without scrolling, with auto-detect, manual completion mark, and a local AI-ready history table (Copy Markdown, TXT, CSV). Video export and built-in AI analysis are planned.
 
 ## Install on user request
 

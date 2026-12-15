@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Install on Greasy Fork](https://greasyfork.org/en/scripts/593870-teams-transcript-exporter) · [Ask an AI agent to install it](#install-with-an-ai-agent)
 
-**Save a Teams meeting transcript without scrolling through the recording.** Open the transcript in Teams or SharePoint Stream. When the toolbar says **Ready**, choose a format and click **Export**. You can keep watching while you save.
+**Save Teams meeting transcripts and SharePoint Stream recording audio in one click — without scrolling.** Open a Teams recap or Stream recording, check the items you want, and export **TXT / VTT / JSON** (optional split by speaker) together with **M4A / WAV** audio. Already-exported meetings stay silent automatically, and every export is tracked in a local **AI-ready history table**.
 
-![An example transcript stays in place as the user selects TXT and VTT and clicks Export.](docs/assets/demo.gif)
+![Teams Meeting Exporter dock in light and dark themes, showing selectable Transcript and Audio rows, auto-detect prompt, full-width One-Click Export button, manual completion mark, and collapsed progress spheres.](docs/assets/ui-showcase.png)
 
 ## Install once
 
@@ -33,33 +33,42 @@ The project homepage is https://github.com/kongdayan/teams-transcript-exporter
 
 More help for agents and users in the [installation guide](docs/ai-install.md).
 
-## Save a transcript
+## Save transcripts & audio
 
-1. Open **Recap → Transcript** in Teams on the web, or **Transcript** beside a SharePoint Stream recording. Clear any transcript search.
-2. Look for **Ready · 128 entries verified**. The count is specific to your meeting. On supported Stream panels the script checks the full list in memory, so you can leave the page right where it is.
-3. Pick one or more formats and click **Export**. Each format gets its own file. The toolbar remembers your choices.
+1. **Open the meeting.** Go to **Recap → Transcript** in Teams on the web, or open a SharePoint Stream recording with **Transcript** visible. Play or refresh once on Stream to capture the audio manifest.
+2. **Choose what to include.** Check or uncheck **Transcript** and **Audio** directly on each row (checked rows highlight; unchecked rows dim). Click a row label to expand options such as multi-select formats, **Split by speaker**, **M4A / WAV**, and download concurrency (`4 / 6 / 8`).
+3. **Export in one click.** Click the full-width **One-Click Export** button at the bottom to download every selected resource using your saved presets, or use a row’s secondary button to export just one track. Collapse the dock into a draggable floating sphere anytime.
 
-| Choose | When you want |
+| Format | Best for |
 | --- | --- |
-| **TXT** | Readable notes with speakers and timestamps |
+| **TXT** | Readable notes with speakers and timestamps (combined or split by speaker) |
 | **VTT** | Timed subtitles for a video player |
-| **JSON** | Structured entries and completeness information for a script |
+| **JSON** | Structured entries and completeness metadata for scripts or AI pipelines |
+| **M4A** | Original AAC recording audio from SharePoint Stream (fast, lossless remux) |
+| **WAV** | Uncompressed 16-bit PCM audio transcoded locally in your browser |
+
+## Auto-detect, manual mark & AI history table
+
+- **Smart auto-detect (`Auto`)**: When opening a meeting, the dock checks your cross-site local ledger (`Teams` + `Stream`). If everything selected is already exported, it stays completely silent; if anything ready is missing, it prompts cleanly at the bottom.
+- **Mark legacy meetings as manual**: Already downloaded an older recording before installing this script? Click **Already downloaded? Mark as manual** to record it as manually completed and silence future prompts.
+- **Standalone history table (`🕒` → Table view)**: Open a full-page local ledger with summary cards, search, Script/Manual filtering, one-click **Copy for AI** (clean Markdown table), **Export TXT**, and **Export CSV** (UTF-8 BOM for Excel).
+
+![Standalone local export history table showing meeting KPI cards, script and manual filters, one-click Copy for AI, and Export TXT / CSV actions.](docs/assets/history-table.png)
 
 <details>
 <summary>Missing toolbar, no Ready message, or an incomplete file?</summary>
 
 - Reload the meeting page after installation. Open the transcript and check that Tampermonkey is allowed to run userscripts.
 - If **Ready** doesn't appear, try **Export**. When **Collect by scrolling** is offered, pause playback and keep the tab in front. Older layouts may scroll automatically.
+- On SharePoint Stream, if **Audio** is still waiting, play or refresh the video once so the DASH manifest loads.
 - A filename ending in `-unverified` means the total couldn’t be checked. A `-partial` file contains only recovered entries. Try again before relying on it as a full record.
-- If the browser asks to allow multiple downloads, you can also save one format at a time.
-
-![The current toolbar in light and dark themes](docs/assets/ui-showcase.png)
+- If the browser asks to allow multiple downloads, allow them for the site or export one format at a time.
 
 </details>
 
-Files are generated in your browser. The script can read transcript data from Microsoft and doesn't upload it to an AI service. Only save content you’re authorized to keep.
+Files and history metadata are generated locally in your browser (`exportHistory` stores meeting titles, timestamps, and resource flags only — never transcript text or tokens). The script does not upload data to external services. Only save content you’re authorized to keep.
 
-**Planned** · Audio export, video export and AI analysis. The current version exports transcripts only.
+**Planned** · Video export and built-in AI analysis.
 
 [Examples and technical reference](docs/reference.md) · [Releases](https://github.com/kongdayan/teams-transcript-exporter/releases) · [Report an issue](https://github.com/kongdayan/teams-transcript-exporter/issues) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 

@@ -1,14 +1,18 @@
 ## Teams Meeting Exporter
 
-**打开文字记录，看到「已就绪」就能直接下载。** 支持的 SharePoint Stream 页面会自动准备文字记录，不用滚到底，也不用暂停播放。
+**一键导出 Teams 会议文字记录与 SharePoint Stream 录音音频，免滚动采集。** 直接在悬浮面板勾选需要导出的项目，按已保存配置一键保存 **TXT / VTT / JSON**（支持按发言人拆分）与 **M4A / WAV** 音频，并自动记入可一键复制给 AI 的**本地历史表格页**。
 
 1. 安装[篡改猴（Tampermonkey）](https://www.tampermonkey.net/)，再点本页上方的「安装此脚本」，在篡改猴里确认安装。
-2. 刷新 Teams 会议回顾或 Stream 录像页，打开「文字记录」。
-3. 看到「已就绪」后，选 **TXT** 看原文、**VTT** 做字幕、**JSON** 处理数据，点击「导出」。可以多选，一次下载多份文件。
+2. 刷新 Teams 会议回顾或 Stream 录像页并打开「文字记录」（在 Stream 上播放或刷新一次即可加载音频流）。
+3. 勾选 **文字记录** 与/或 **音频**（点击行标可展开配置多选格式、**按发言人拆分**、**M4A / WAV** 与并发数），点击底部通栏「**一键导出**」按钮即可。
+4. **自动检测与手动标记**：已导出过的会议自动静默防重复；旧录像如已自行下载过，可点「**已自行下载？标记为手动完成**」跳过后续提示。
+5. **独立历史表格页（`🕒`）**：点击「**完整表格页**」可搜索与筛选（全部 / 脚本 / 手动），支持**一键复制 (AI)**（Markdown 表格）及导出 **TXT / CSV**。
 
 没看到「已就绪」时可以先点「导出」。如果提示「滚动采集」，请暂停播放，保持页面在前台再采集。
 
-![免滚动导出 TXT 和 VTT 示例](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo-zh-CN.gif)
+![浅色与深色悬浮面板：行内勾选高亮、一键导出主按钮与悬浮球](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/ui-showcase.png)
+
+![独立导出历史表格页：一键复制给 AI 与导出 TXT / CSV](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/history-table-zh-CN.png)
 
 ### 让 AI 帮你安装（复制给能操作浏览器的助手）
 
@@ -24,6 +28,6 @@
    遇到浏览器确认或组织策略限制时停下并提示我。不要打开会议或下载文字记录。
 ```
 
-文件在浏览器里生成。请只保存你有权留存的文字记录。音频导出、视频导出和 AI 分析是后续计划。
+文件与台账均在本地浏览器生成（绝不保存正文内容或令牌）。请只保存你有权留存的会议内容。视频导出与内置 AI 分析是后续计划。
 
 [GitHub](https://github.com/kongdayan/teams-transcript-exporter/blob/main/README.zh-CN.md) · MIT · wild goose · 独立项目，与微软无隶属关系。
