@@ -10,8 +10,8 @@ const { JSDOM } = require('jsdom');
 const exporter = require('../teams-transcript-export.user.js');
 
 const BUDGETS = {
-  rawBytesMax: 100 * 1024,
-  gzipBytesMax: 30 * 1024,
+  rawBytesMax: 216 * 1024,
+  gzipBytesMax: 54 * 1024,
   compileMsMax: 50,
   bootstrapMsMax: 100,
   export2kMsMax: 250,

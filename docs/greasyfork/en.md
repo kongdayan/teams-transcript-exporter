@@ -1,14 +1,18 @@
 ## Teams Meeting Exporter
 
-**Open the transcript and save it without scrolling.** On supported SharePoint Stream pages, you can keep watching while the toolbar prepares the transcript.
+**Save Teams transcripts and SharePoint Stream recording audio in one click — without scrolling.** Check the rows you want, export **TXT / VTT / JSON** (with optional split by speaker) and **M4A / WAV** audio together, and track every meeting in a local **AI-ready history table**.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/), then click **Install this script** above and confirm in Tampermonkey.
-2. Reload the Teams recap or Stream recording and open **Transcript**.
-3. When you see **Ready**, choose **TXT** for notes, **VTT** for subtitles or **JSON** for data. Click **Export**. Select several formats to save them together.
+2. Reload the Teams recap or Stream recording and open **Transcript** (play or refresh once on Stream to capture the audio stream).
+3. Check **Transcript** and/or **Audio** on the dock (click a row label to pick **TXT / VTT / JSON**, **Split by speaker**, **M4A / WAV**, or concurrency), then click the full-width **One-Click Export** button.
+4. **Auto-detect & Manual mark**: Previously exported meetings stay silent automatically. Already downloaded an older meeting? Click **Already downloaded? Mark as manual** to avoid duplicate prompts.
+5. **Export History Table (`🕒`)**: Open the full-page table view to search, filter **Script / Manual**, one-click **Copy for AI** (Markdown table), or export **TXT / CSV**.
 
 If **Ready** doesn’t appear, try **Export**. If prompted to **Collect by scrolling**, pause playback and keep the tab visible.
 
-![Export TXT and VTT without scrolling](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/demo.gif)
+![Light and dark dock with One-Click Export, auto-detect prompt, and collapsed spheres](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/ui-showcase.png)
+
+![Standalone export history table with Copy for AI and TXT / CSV export](https://raw.githubusercontent.com/kongdayan/teams-transcript-exporter/main/docs/assets/history-table.png)
 
 ### Copy this prompt to a browser agent
 
@@ -26,6 +30,6 @@ The project homepage is https://github.com/kongdayan/teams-transcript-exporter
    Do not open meetings or download transcripts.
 ```
 
-Files are created in your browser. Save only transcripts you are authorized to keep. Audio, video and AI analysis are planned.
+Files and history metadata are created locally in your browser (never storing transcript text or tokens). Save only content you are authorized to keep. Video export and built-in AI analysis are planned.
 
 [GitHub](https://github.com/kongdayan/teams-transcript-exporter) · MIT · wild goose · Independent project, unaffiliated with Microsoft.
