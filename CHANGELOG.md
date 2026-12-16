@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.1 - 2026-12-15
+
+- Sync userscript `@version`, update metadata (`teams-transcript-export.meta.js`), localized `@description` fields, and `package.json` to `2.6.1` so Greasy Fork and Tampermonkey automatic updates pick up the new release cleanly.
+- Add SharePoint Stream DASH audio export (supports both AES-128-CBC encrypted and unencrypted streams) to lossless `.m4a` or browser-transcoded 16-bit PCM `.wav`, with configurable concurrency (`4 / 6 / 8`), `Retry-After` backoff, sibling worker abort on `401/403`, and Wake Lock protection.
+- Redesign the floating Fluent 2 dock with a draggable `40×40` collapsed sphere, selectable **Transcript** and **Audio** rows (multi-select `TXT / VTT / JSON`, **Split by speaker**, `M4A / WAV`), and an elevated full-width **One-Click Export** primary action bar.
+- Add cross-site metadata-only export history (`GM_getValue('exportHistory')`), smart auto-detect (silent when already exported, inline prompt when missing), **Mark as manual** completion for legacy recordings, and a CSP-safe standalone **Export History Table** webpage with **Copy for AI** (Markdown), **Export TXT**, and **Export CSV** (UTF-8 BOM).
+- Refresh all promo visuals (`social-preview.png`, `ui-showcase.png`, `ui-light.png`, `ui-dark.png`, `history-table.png`, `history-table-zh-CN.png`), READMEs, and all six Greasy Fork listings.
+
 ## 2.5.1 - 2026-12-14
 
 - Prepare and verify the loaded Stream transcript in memory, without scrolling or extra requests. A ready count appears on the toolbar. JSON reports the new source as `memory`.

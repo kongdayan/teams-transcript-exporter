@@ -6,13 +6,13 @@
 // @name:ko      Teams 회의 대본 내보내기
 // @name:ja      Teams 会議トランスクリプトエクスポーター
 // @namespace    https://github.com/kongdayan/teams-transcript-exporter
-// @version      2.5.1
-// @description  Export authorized Teams transcripts as TXT, VTT or JSON. Prepare supported Stream transcripts without scrolling.
-// @description:zh-CN 将获准保存的 Teams 文字记录导出为 TXT、VTT 或 JSON。支持在 Stream 面板免滚动准备。
-// @description:fr Exportez les transcriptions Teams autorisées en TXT, VTT ou JSON. Préparation sans défilement sur Stream.
-// @description:de Erlaubte Teams-Transkripte als TXT, VTT oder JSON exportieren. Vorbereitung in Stream ohne Scrollen.
-// @description:ko 저장이 허용된 Teams 대본을 TXT, VTT 또는 JSON으로 내보냅니다. 지원되는 Stream에서는 스크롤 없이 준비합니다.
-// @description:ja 保存が許可された Teams の文字起こしを TXT、VTT、JSON で出力します。対応する Stream ではスクロールせずに準備できます。
+// @version      2.6.1
+// @description  Export authorized Teams transcripts (TXT, VTT, JSON) & SharePoint Stream audio (M4A, WAV) in one click, with auto-detect, manual mark & AI history table.
+// @description:zh-CN 一键导出获准保存的 Teams 文字记录（TXT/VTT/JSON）与 SharePoint Stream 录音音频（M4A/WAV），支持自动检测、手动标记与 AI 历史表格页。
+// @description:fr Exportez en un clic transcriptions Teams (TXT, VTT, JSON) et audio Stream (M4A, WAV), avec détection auto, marquage manuel et tableau IA.
+// @description:de Exportiere Teams-Transkripte (TXT, VTT, JSON) und Stream-Audio (M4A, WAV) mit einem Klick, inkl. Auto-Erkennung, manuellem Status und KI-Verlaufstabelle.
+// @description:ko Teams 대본(TXT/VTT/JSON)과 SharePoint Stream 오디오(M4A/WAV)를 원클릭으로 저장하고 자동 감지·수동 표시·AI용 기록 표를 제공합니다.
+// @description:ja Teams 文字起こし（TXT/VTT/JSON）と SharePoint Stream 音声（M4A/WAV）を一括保存。自動検知・手動完了・AI 用履歴テーブルに対応。
 // @author       wild goose
 // @license      MIT
 // @homepageURL  https://github.com/kongdayan/teams-transcript-exporter
